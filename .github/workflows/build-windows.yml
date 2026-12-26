@@ -65,16 +65,17 @@ jobs:
              (Neu may tinh card on-board cu khong ho tro Vulkan, hay chay "Chay_DuPhong_OpenGL.bat").
 
           DIEU KHIEN:
-          - Phim 1 : Cau Hoa Sen Den LED (Ho Ban Nguyet - goc nhin ngang mat)
-          - Phim 2 : Cong Chinh KTX Khu B ban dem
-          - Phim 3 : Quang truong Ho Ban Nguyet & Cum BE
-          - Phim 4 : Toan canh Flycam dem 22 toa BA-BE
+          - Phim 1 : Flycam Cong Vien Cot Co (#flycam-khub-cotco - mac dinh)
+          - Phim 2 : Di bo trong Quang truong tron Cot Co
+          - Phim 3 : Quang truong Ngoi Sao, Ho Ban Nguyet & Cum BE
+          - Phim 4 : Cong Chinh KTX Khu B & 5 Cot Co Do
+          - Phim 5 : Toan canh tong the 22 toa BA-BE
           - W/A/S/D + Giu chuot phai (hoac click trai khoa chuot) : Di bo / bay tu do (Shift: nhanh, Q/E: len/xuong, Cuon chuot: toc do)
-          - Phim F : Bat / Tat canh ngap lut 1.0m ban dem
-          - Phim N : Chuyen Ban dem LED / Ban ngay
-          - Phim F11 : Toan man hinh
-          - Phim H : An / Hien dong chu thich
-          - Phim Esc : Tha chuot
+          - Phim N : Doi 3 che do anh sang (Ban ngay sac net / Chang vang Blue-Hour / Dem LED)
+          - Phim L : Bat / Tat Ho Ban Nguyet nuoc & Cau Hoa Sen Den LED
+          - Phim F : Bat / Tat canh ngap lut 1.0m nuoc
+          - Phim [ / ] : Giam / Tang do sang (Exposure)
+          - Phim F11 : Toan man hinh   |   Phim H : An/Hien dong chu thich   |   Esc : Tha chuot
           EOF
 
           cd "$GITHUB_WORKSPACE/build"
