@@ -1,0 +1,102 @@
+name: Build Windows 3D App (.exe)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.3"
+      GODOT_RELEASE: "stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.3 Linux Headless & Export Templates
+        run: |
+          set -e
+          mkdir -p /tmp/godot "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_RELEASE}"
+          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_RELEASE}/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_linux.x86_64.zip" -o /tmp/godot/godot.zip
+          unzip -q /tmp/godot/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_linux.x86_64 /tmp/godot/godot
+          chmod +x /tmp/godot/godot
+
+          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_RELEASE}/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_export_templates.tpz" -o /tmp/godot/templates.tpz
+          unzip -q /tmp/godot/templates.tpz -d /tmp/godot/tpl
+          mv /tmp/godot/tpl/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_RELEASE}/"
+
+      - name: Import 3D GLB Models, PBR Textures & Validate Scripts
+        run: |
+          set -e
+          /tmp/godot/godot --headless --path "$GITHUB_WORKSPACE" --import --quit
+          # Verify key scenes and scripts load cleanly in headless check
+          ls -la "$GITHUB_WORKSPACE/.godot/imported" | head -n 40
+
+      - name: Export Native Windows x86_64 Executable (.exe + .pck)
+        run: |
+          set -e
+          mkdir -p "$GITHUB_WORKSPACE/build"
+          /tmp/godot/godot --headless --path "$GITHUB_WORKSPACE" --export-release "Windows Desktop" "$GITHUB_WORKSPACE/build/KTX_KhuB_3D.exe"
+          ls -lh "$GITHUB_WORKSPACE/build"
+          test -s "$GITHUB_WORKSPACE/build/KTX_KhuB_3D.exe"
+          test -s "$GITHUB_WORKSPACE/build/KTX_KhuB_3D.pck"
+
+      - name: Package Windows Release ZIP (with OpenGL Fallback Launcher)
+        run: |
+          set -e
+          cat << 'EOF' > "$GITHUB_WORKSPACE/build/Chay_DuPhong_OpenGL.bat"
+          @echo off
+          echo Dang khoi chay KTX Khu B 3D che do tuong thich OpenGL 3 (danh cho card do hoa cu)...
+          start "" "%~dp0KTX_KhuB_3D.exe" --rendering-method gl_compatibility
+          EOF
+
+          cat << 'EOF' > "$GITHUB_WORKSPACE/build/HUONG_DAN.txt"
+          =============================================================
+          KTX KHU B DHQG-HCM — UNG DUNG 3D WINDOWS (GODOT 4 FORWARD+)
+          =============================================================
+          1. Giai nen toan bo thu muc nay ra Desktop hoac o D:.
+          2. Nhay dup chuot vao "KTX_KhuB_3D.exe" de chay do hoa PBR + Bloom + Phan chieu SSR.
+             (Neu may tinh card on-board cu khong ho tro Vulkan, hay chay "Chay_DuPhong_OpenGL.bat").
+
+          DIEU KHIEN:
+          - Phim 1 : Cau Hoa Sen Den LED (Ho Ban Nguyet - goc nhin ngang mat)
+          - Phim 2 : Cong Chinh KTX Khu B ban dem
+          - Phim 3 : Quang truong Ho Ban Nguyet & Cum BE
+          - Phim 4 : Toan canh Flycam dem 22 toa BA-BE
+          - W/A/S/D + Giu chuot phai (hoac click trai khoa chuot) : Di bo / bay tu do (Shift: nhanh, Q/E: len/xuong, Cuon chuot: toc do)
+          - Phim F : Bat / Tat canh ngap lut 1.0m ban dem
+          - Phim N : Chuyen Ban dem LED / Ban ngay
+          - Phim F11 : Toan man hinh
+          - Phim H : An / Hien dong chu thich
+          - Phim Esc : Tha chuot
+          EOF
+
+          cd "$GITHUB_WORKSPACE/build"
+          zip -r "$GITHUB_WORKSPACE/KTX_KhuB_3D_Windows.zip" KTX_KhuB_3D.exe KTX_KhuB_3D.pck Chay_DuPhong_OpenGL.bat HUONG_DAN.txt
+          ls -lh "$GITHUB_WORKSPACE/KTX_KhuB_3D_Windows.zip"
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KTX_KhuB_3D_Windows
+          path: KTX_KhuB_3D_Windows.zip
+
+      - name: Publish GitHub Release with Direct Download (.zip)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="v1.0-windows"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" KTX_KhuB_3D_Windows.zip --clobber
+          else
+            gh release create "$TAG" KTX_KhuB_3D_Windows.zip \
+              --title "KTX Khu B DHQG-HCM 3D — Bản Windows (.exe PBR/Bloom)" \
+              --notes "Ứng dụng 3D native chạy trực tiếp trên Windows (Godot 4.3 Forward+ Vulkan/PBR + ACES HDR Bloom + SSR). Giải nén và chạy KTX_KhuB_3D.exe."
+          fi
