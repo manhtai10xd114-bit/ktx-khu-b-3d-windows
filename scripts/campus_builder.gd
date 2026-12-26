@@ -10,7 +10,7 @@ extends Node3D
 
 var flood_plane: MeshInstance3D
 var fountain_plumes: Array[Node3D] = []
-var neon_lights: Array[OmniLight3D] = []
+var night_lights: Array[Dictionary] = [] # [{light: OmniLight3D, night_energy: float}]
 
 var mat_bridge_tile: StandardMaterial3D
 var mat_neon_cyan: StandardMaterial3D
@@ -46,6 +46,30 @@ func build_all() -> void:
 	_build_park_and_landscape()
 	_build_flood_plane()
 
+func set_lighting_mode(mode_idx: int) -> void:
+	# mode_idx: 0 = Night LED, 1 = Blue-Hour Dusk (Xcons Archviz), 2 = Balanced Daylight
+	var light_mul: float = 1.0 if mode_idx == 0 else (0.72 if mode_idx == 1 else 0.0)
+	for entry in night_lights:
+		var lt: OmniLight3D = entry["light"]
+		var ne: float = entry["night_energy"]
+		lt.light_energy = ne * light_mul
+	if mat_dorm_night:
+		mat_dorm_night.emission_energy_multiplier = 1.15 if mode_idx == 0 else (0.85 if mode_idx == 1 else 0.0)
+		mat_dorm_night.albedo_color = Color(0.58, 0.62, 0.70) if mode_idx == 0 else (Color(0.76, 0.79, 0.86) if mode_idx == 1 else Color(0.92, 0.93, 0.95))
+	if mat_podium_night:
+		mat_podium_night.emission_energy_multiplier = 0.32 if mode_idx == 0 else (0.28 if mode_idx == 1 else 0.0)
+		mat_podium_night.albedo_color = Color(0.20, 0.22, 0.28) if mode_idx == 0 else (Color(0.45, 0.43, 0.44) if mode_idx == 1 else Color(0.72, 0.68, 0.64))
+	if mat_gate_sign:
+		mat_gate_sign.emission_energy_multiplier = 1.65 if mode_idx == 0 else (1.20 if mode_idx == 1 else 0.15)
+	if mat_neon_cyan:
+		mat_neon_cyan.emission_energy_multiplier = 2.85 if mode_idx == 0 else (1.95 if mode_idx == 1 else 0.35)
+	if mat_neon_pink:
+		mat_neon_pink.emission_energy_multiplier = 2.65 if mode_idx == 0 else (1.85 if mode_idx == 1 else 0.35)
+	if mat_neon_lime:
+		mat_neon_lime.emission_energy_multiplier = 2.45 if mode_idx == 0 else (1.70 if mode_idx == 1 else 0.30)
+	if mat_neon_gold:
+		mat_neon_gold.emission_energy_multiplier = 2.20 if mode_idx == 0 else (1.60 if mode_idx == 1 else 0.20)
+
 func _load_tex(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
@@ -57,90 +81,95 @@ func _init_materials() -> void:
 	mat_bridge_tile.roughness_texture = _load_tex("res://assets/textures/bridge_tile_rough.png")
 	mat_bridge_tile.normal_enabled = true
 	mat_bridge_tile.normal_texture = _load_tex("res://assets/textures/bridge_tile_normal.png")
-	mat_bridge_tile.normal_scale = 0.65
-	mat_bridge_tile.metallic = 0.14
-	mat_bridge_tile.roughness = 0.22
+	mat_bridge_tile.normal_scale = 0.42
+	mat_bridge_tile.metallic = 0.10
+	mat_bridge_tile.roughness = 0.30
 	mat_bridge_tile.uv1_scale = Vector3(1.0, 1.0, 1.0)
 	mat_bridge_tile.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 	mat_neon_cyan = StandardMaterial3D.new()
-	mat_neon_cyan.albedo_color = Color(0.55, 1.0, 0.92)
+	mat_neon_cyan.albedo_color = Color(0.42, 0.96, 0.86)
 	mat_neon_cyan.emission_enabled = true
-	mat_neon_cyan.emission = Color(0.22, 1.0, 0.86)
-	mat_neon_cyan.emission_energy_multiplier = 4.6
-	mat_neon_cyan.roughness = 0.15
+	mat_neon_cyan.emission = Color(0.18, 0.96, 0.82)
+	mat_neon_cyan.emission_energy_multiplier = 2.85
+	mat_neon_cyan.roughness = 0.20
 
 	mat_neon_pink = StandardMaterial3D.new()
-	mat_neon_pink.albedo_color = Color(1.0, 0.55, 0.86)
+	mat_neon_pink.albedo_color = Color(0.98, 0.48, 0.82)
 	mat_neon_pink.emission_enabled = true
-	mat_neon_pink.emission = Color(1.0, 0.24, 0.72)
-	mat_neon_pink.emission_energy_multiplier = 4.2
-	mat_neon_pink.roughness = 0.15
+	mat_neon_pink.emission = Color(0.98, 0.24, 0.70)
+	mat_neon_pink.emission_energy_multiplier = 2.65
+	mat_neon_pink.roughness = 0.20
 
 	mat_neon_lime = StandardMaterial3D.new()
-	mat_neon_lime.albedo_color = Color(0.88, 1.0, 0.35)
+	mat_neon_lime.albedo_color = Color(0.84, 0.96, 0.32)
 	mat_neon_lime.emission_enabled = true
-	mat_neon_lime.emission = Color(0.82, 1.0, 0.18)
-	mat_neon_lime.emission_energy_multiplier = 4.0
-	mat_neon_lime.roughness = 0.15
+	mat_neon_lime.emission = Color(0.78, 0.96, 0.18)
+	mat_neon_lime.emission_energy_multiplier = 2.45
+	mat_neon_lime.roughness = 0.20
 
 	mat_neon_gold = StandardMaterial3D.new()
-	mat_neon_gold.albedo_color = Color(1.0, 0.88, 0.45)
+	mat_neon_gold.albedo_color = Color(0.96, 0.84, 0.42)
 	mat_neon_gold.emission_enabled = true
-	mat_neon_gold.emission = Color(1.0, 0.78, 0.28)
-	mat_neon_gold.emission_energy_multiplier = 3.8
-	mat_neon_gold.roughness = 0.2
+	mat_neon_gold.emission = Color(0.98, 0.76, 0.28)
+	mat_neon_gold.emission_energy_multiplier = 2.20
+	mat_neon_gold.roughness = 0.25
 
 	mat_dark_steel = StandardMaterial3D.new()
-	mat_dark_steel.albedo_color = Color(0.11, 0.14, 0.19)
-	mat_dark_steel.metallic = 0.78
-	mat_dark_steel.roughness = 0.28
+	mat_dark_steel.albedo_color = Color(0.13, 0.16, 0.21)
+	mat_dark_steel.metallic = 0.62
+	mat_dark_steel.roughness = 0.40
 
 	mat_granite = StandardMaterial3D.new()
-	mat_granite.albedo_color = Color(0.26, 0.28, 0.32)
-	mat_granite.metallic = 0.08
-	mat_granite.roughness = 0.34
+	mat_granite.albedo_color = Color(0.28, 0.30, 0.34)
+	mat_granite.metallic = 0.04
+	mat_granite.roughness = 0.56
 
 	mat_asphalt = StandardMaterial3D.new()
+	mat_asphalt.albedo_color = Color(0.58, 0.60, 0.64)
 	mat_asphalt.albedo_texture = _load_tex("res://assets/textures/asphalt_albedo.png")
+	mat_asphalt.roughness_texture = _load_tex("res://assets/textures/asphalt_rough.png")
 	mat_asphalt.normal_enabled = true
 	mat_asphalt.normal_texture = _load_tex("res://assets/textures/asphalt_normal.png")
-	mat_asphalt.roughness = 0.32
-	mat_asphalt.metallic = 0.06
+	mat_asphalt.normal_scale = 0.14
+	mat_asphalt.roughness = 0.92
+	mat_asphalt.metallic = 0.04
 	mat_asphalt.uv1_triplanar = true
-	mat_asphalt.uv1_scale = Vector3(0.12, 0.12, 0.12)
+	mat_asphalt.uv1_scale = Vector3(0.055, 0.055, 0.055)
+	mat_asphalt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 	mat_grass = StandardMaterial3D.new()
-	mat_grass.albedo_color = Color(0.10, 0.22, 0.12)
-	mat_grass.roughness = 0.88
+	mat_grass.albedo_color = Color(0.14, 0.26, 0.14)
+	mat_grass.roughness = 0.90
 
 	mat_dorm_night = StandardMaterial3D.new()
+	mat_dorm_night.albedo_color = Color(0.58, 0.62, 0.70)
 	mat_dorm_night.albedo_texture = _load_tex("res://assets/textures/dorm_night_albedo.png")
 	mat_dorm_night.emission_enabled = true
 	mat_dorm_night.emission_texture = _load_tex("res://assets/textures/dorm_night_emission.png")
-	mat_dorm_night.emission_energy_multiplier = 2.1
-	mat_dorm_night.roughness = 0.52
+	mat_dorm_night.emission_energy_multiplier = 1.15
+	mat_dorm_night.roughness = 0.68
 	mat_dorm_night.uv1_triplanar = true
 	mat_dorm_night.uv1_scale = Vector3(0.038, 0.032, 0.038)
 
 	mat_podium_night = StandardMaterial3D.new()
-	mat_podium_night.albedo_color = Color(0.16, 0.18, 0.24)
+	mat_podium_night.albedo_color = Color(0.20, 0.22, 0.28)
 	mat_podium_night.emission_enabled = true
-	mat_podium_night.emission = Color(0.35, 0.26, 0.14)
-	mat_podium_night.emission_energy_multiplier = 0.65
-	mat_podium_night.roughness = 0.32
+	mat_podium_night.emission = Color(0.32, 0.24, 0.14)
+	mat_podium_night.emission_energy_multiplier = 0.32
+	mat_podium_night.roughness = 0.58
 
 	mat_gate_sign = StandardMaterial3D.new()
 	mat_gate_sign.albedo_texture = _load_tex("res://assets/textures/gate_sign_albedo.png")
 	mat_gate_sign.emission_enabled = true
 	mat_gate_sign.emission_texture = _load_tex("res://assets/textures/gate_sign_emission.png")
-	mat_gate_sign.emission_energy_multiplier = 2.6
-	mat_gate_sign.roughness = 0.22
+	mat_gate_sign.emission_energy_multiplier = 1.65
+	mat_gate_sign.roughness = 0.38
 
 	mat_cobalt = StandardMaterial3D.new()
-	mat_cobalt.albedo_color = Color(0.08, 0.32, 0.78)
-	mat_cobalt.metallic = 0.45
-	mat_cobalt.roughness = 0.26
+	mat_cobalt.albedo_color = Color(0.09, 0.30, 0.72)
+	mat_cobalt.metallic = 0.32
+	mat_cobalt.roughness = 0.42
 
 func _add_box(pos: Vector3, sz: Vector3, mat: Material, rot_y: float = 0.0, parent: Node3D = self) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -172,10 +201,10 @@ func _add_omni(pos: Vector3, col: Color, energy: float, rng_dist: float, shadows
 	lt.light_color = col
 	lt.light_energy = energy
 	lt.omni_range = rng_dist
-	lt.omni_attenuation = 1.4
+	lt.omni_attenuation = 1.15
 	lt.shadow_enabled = shadows
 	add_child(lt)
-	neon_lights.append(lt)
+	night_lights.append({"light": lt, "night_energy": energy})
 	return lt
 
 # ============================================================
@@ -197,16 +226,33 @@ func _build_ground_and_roads() -> void:
 	# Flagpole circular granite plaza at Z = -190.4
 	_add_cyl(Vector3(0.0, 0.22, -190.4), 13.5, 14.0, 0.44, mat_granite, 32)
 	_add_cyl(Vector3(0.0, 10.2, -190.4), 0.08, 0.18, 20.0, mat_dark_steel, 12)
-	_add_omni(Vector3(0.0, 3.8, -190.4), Color(1.0, 0.85, 0.55), 3.2, 28.0)
+	_add_omni(Vector3(0.0, 3.8, -190.4), Color(1.0, 0.86, 0.62), 1.4, 28.0)
 
-	# Glowing avenue streetlamp poles along Left Ave (X=-56), Right Ave (X=+56), and Boulevard (Z=+135)
+	# Glowing avenue streetlamp poles + soft evenly-spaced warm lights along Left/Right Avenues & Boulevard
 	for z_i in range(-280, 110, 36):
 		for sx in [-48.0, 48.0]:
 			_add_cyl(Vector3(sx, 4.2, float(z_i)), 0.09, 0.14, 8.4, mat_dark_steel, 8)
 			_add_box(Vector3(sx * 0.96, 8.35, float(z_i)), Vector3(1.1, 0.16, 0.35), mat_neon_gold)
+		if ((z_i + 280) / 36) % 2 == 0:
+			_add_omni(Vector3(-44.0, 7.6, float(z_i)), Color(1.0, 0.86, 0.64), 1.15, 32.0)
+			_add_omni(Vector3( 44.0, 7.6, float(z_i)), Color(1.0, 0.86, 0.64), 1.15, 32.0)
 	for x_i in range(-180, 181, 40):
 		_add_cyl(Vector3(float(x_i), 4.5, 130.0), 0.10, 0.15, 9.0, mat_dark_steel, 8)
 		_add_box(Vector3(float(x_i), 8.95, 130.0), Vector3(0.4, 0.18, 1.1), mat_neon_gold)
+		if ((x_i + 180) / 40) % 2 == 0:
+			_add_omni(Vector3(float(x_i), 8.2, 130.0), Color(1.0, 0.88, 0.66), 1.1, 34.0)
+
+	# Crisp matte-white architectural road lane markings & zebra crosswalks (Xcons boulevard aesthetic)
+	var mat_road_paint := StandardMaterial3D.new()
+	mat_road_paint.albedo_color = Color(0.84, 0.86, 0.88)
+	mat_road_paint.roughness = 0.72
+	for x_d in range(-180, 181, 14):
+		_add_box(Vector3(float(x_d), 0.015, 138.0), Vector3(6.5, 0.02, 0.22), mat_road_paint)
+	for cw in range(-5, 6):
+		_add_box(Vector3(float(cw) * 1.4, 0.018, 126.5), Vector3(0.65, 0.02, 4.2), mat_road_paint)
+	for z_d in range(-260, 100, 16):
+		_add_box(Vector3(-56.0, 0.015, float(z_d)), Vector3(0.20, 0.02, 6.2), mat_road_paint)
+		_add_box(Vector3( 56.0, 0.015, float(z_d)), Vector3(0.20, 0.02, 6.2), mat_road_paint)
 
 # ============================================================
 # 2. HO BAN NGUYET + GLOWING LED PEDESTRIAN BRIDGE + LOTUS PAVILION
@@ -327,12 +373,12 @@ func _build_ho_ban_nguyet_and_bridge() -> void:
 			var curb_mat: Material = mat_neon_pink if (absf(bp.z + 318.0) < 16.0) else mat_neon_cyan
 			_add_box(bp + Vector3(0.0, 0.05, 0.0), Vector3(0.18, 0.09, 0.95), curb_mat)
 
-	# Real Dynamic Neon OmniLight Pools along the bridge (paints cyan edges & magenta center onto glossy tiles + walkers!)
+	# Smooth, evenly balanced cyan OmniLight pools along the bridge (soft glow on tiles & walkers, zero clipping!)
 	for z_l in [-278.0, -287.0, -296.0, -305.0, -331.0, -342.0, -352.0]:
-		var y_l: float = get_bridge_y(z_l) + 1.15
+		var y_l: float = get_bridge_y(z_l) + 1.25
 		var hw_l: float = get_bridge_half_width(z_l) - 0.35
-		_add_omni(Vector3(-hw_l, y_l, z_l), Color(0.16, 1.0, 0.86), 2.4, 15.0)
-		_add_omni(Vector3( hw_l, y_l, z_l), Color(0.16, 1.0, 0.86), 2.4, 15.0)
+		_add_omni(Vector3(-hw_l, y_l, z_l), Color(0.18, 0.98, 0.84), 1.25, 14.5)
+		_add_omni(Vector3( hw_l, y_l, z_l), Color(0.18, 0.98, 0.84), 1.25, 14.5)
 
 	# --- ICONIC GLOWING PINK-MAGENTA LOTUS PAVILION AT BRIDGE CROWN (Z = -318.0) ---
 	var lotus_y: float = get_bridge_y(-318.0)
@@ -343,10 +389,10 @@ func _build_ho_ban_nguyet_and_bridge() -> void:
 		lotus_inst.scale = Vector3(1.12, 1.12, 1.12)
 		_boost_lotus_emission(lotus_inst)
 		add_child(lotus_inst)
-	# Intense Magenta-Pink & Soft Cyan Hero Lights inside the Lotus Pavilion!
-	_add_omni(Vector3(0.0, lotus_y + 4.8, -318.0), Color(1.0, 0.32, 0.78), 11.5, 42.0, true)
-	_add_omni(Vector3(0.0, lotus_y + 1.6, -314.0), Color(1.0, 0.42, 0.82), 4.8, 22.0)
-	_add_omni(Vector3(0.0, lotus_y + 8.5, -318.0), Color(0.55, 1.0, 0.96), 5.5, 36.0)
+	# Balanced Magenta-Pink & Soft Cyan Hero Lights inside the Lotus Pavilion (no nuclear blowout!)
+	_add_omni(Vector3(0.0, lotus_y + 4.8, -318.0), Color(1.0, 0.36, 0.78), 2.65, 34.0, true)
+	_add_omni(Vector3(0.0, lotus_y + 1.8, -313.0), Color(1.0, 0.44, 0.82), 1.35, 18.0)
+	_add_omni(Vector3(0.0, lotus_y + 8.4, -318.0), Color(0.55, 0.98, 0.94), 1.55, 28.0)
 
 	# Glowing Lime-Yellow Arched Light Tunnel right behind the Lotus Pavilion (Z = -332..-346, just like reference!)
 	for t_i in range(6):
@@ -357,14 +403,14 @@ func _build_ho_ban_nguyet_and_bridge() -> void:
 			var a: float = PI * float(s) / 16.0
 			arch_pts.append(Vector3(cos(a) * 4.4, ty + sin(a) * 4.2, tz))
 		_build_polyline_tube(arch_pts, 0.0, 0.075, mat_neon_lime)
-	_add_omni(Vector3(0.0, get_bridge_y(-338.0) + 3.2, -338.0), Color(0.84, 1.0, 0.28), 3.6, 20.0)
+	_add_omni(Vector3(0.0, get_bridge_y(-338.0) + 3.2, -338.0), Color(0.84, 0.98, 0.30), 1.25, 18.0)
 
 	# Animated Illuminated Water Fountain Jets on Left & Right of the Lotus Bridge!
 	var jet_mat := StandardMaterial3D.new()
-	jet_mat.albedo_color = Color(0.75, 0.96, 1.0, 0.72)
+	jet_mat.albedo_color = Color(0.72, 0.94, 0.98, 0.70)
 	jet_mat.emission_enabled = true
-	jet_mat.emission = Color(0.28, 0.88, 1.0)
-	jet_mat.emission_energy_multiplier = 2.4
+	jet_mat.emission = Color(0.24, 0.82, 0.96)
+	jet_mat.emission_energy_multiplier = 1.65
 	jet_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for fx in [-20.0, -14.0, 14.0, 20.0]:
 		var jet := _add_cyl(Vector3(fx, 3.6, -318.0), 0.14, 0.65, 6.4, jet_mat, 10)
@@ -380,16 +426,16 @@ func _boost_lotus_emission(node: Node) -> void:
 					var dup := sm.duplicate() as StandardMaterial3D
 					if dup.resource_name.contains("Petal"):
 						dup.emission_enabled = true
-						dup.emission_energy_multiplier = 2.8
-						dup.roughness = 0.22
+						dup.emission_energy_multiplier = 1.95
+						dup.roughness = 0.28
 					elif dup.resource_name.contains("Cyan"):
 						dup.emission_enabled = true
-						dup.emission = Color(0.65, 1.0, 0.98)
-						dup.emission_energy_multiplier = 4.4
+						dup.emission = Color(0.62, 0.98, 0.96)
+						dup.emission_energy_multiplier = 2.55
 					elif dup.resource_name.contains("Orb"):
 						dup.emission_enabled = true
 						dup.emission = Color(1.0, 0.45, 0.85)
-						dup.emission_energy_multiplier = 5.5
+						dup.emission_energy_multiplier = 3.0
 					mi.set_surface_override_material(s, dup)
 	for ch in node.get_children():
 		_boost_lotus_emission(ch)
@@ -494,10 +540,11 @@ func _build_cong_chinh() -> void:
 	_add_box(Vector3(0.0, 0.64, 97.0), Vector3(16.0, 1.28, 3.6), mat_granite)
 	for f_i in range(-2, 3):
 		_add_cyl(Vector3(float(f_i) * 3.1, 5.8, 97.0), 0.05, 0.08, 10.4, mat_dark_steel, 8)
-	# Hero warm & cyan spotlights on Cong Chinh
-	_add_omni(Vector3(0.0, 5.2, gz + 5.5), Color(1.0, 0.88, 0.62), 6.5, 34.0)
-	_add_omni(Vector3(-12.0, 4.0, gz + 4.0), Color(0.25, 0.85, 1.0), 3.2, 22.0)
-	_add_omni(Vector3( 12.0, 4.0, gz + 4.0), Color(0.25, 0.85, 1.0), 3.2, 22.0)
+	# Balanced warm & soft cyan fill lights on Cong Chinh (even illumination, zero overexposure!)
+	_add_omni(Vector3(0.0, 5.6, gz + 6.5), Color(1.0, 0.88, 0.66), 1.85, 30.0)
+	_add_omni(Vector3(-12.5, 4.4, gz + 4.5), Color(0.28, 0.86, 0.98), 1.10, 22.0)
+	_add_omni(Vector3( 12.5, 4.4, gz + 4.5), Color(0.28, 0.86, 0.98), 1.10, 22.0)
+	_add_omni(Vector3(0.0, 5.0, gz - 10.0), Color(1.0, 0.88, 0.68), 1.30, 26.0)
 
 # ============================================================
 # 4. ALL 22 ILLUMINATED KTX DORMITORY TOWERS (BA-BE, E1, G1, F1-F2)

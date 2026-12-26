@@ -929,16 +929,29 @@ def generate_pbr_textures():
     g_alb.save(os.path.join(TEX_DIR, "gate_sign_albedo.png"))
     g_emi.save(os.path.join(TEX_DIR, "gate_sign_emission.png"))
 
-    # 4. Dark Wet Saigon Night Asphalt + Normal
+    # 4. Sleek Dark Architectural Asphalt + Smooth Rain Puddle Roughness Map (Xcons Archviz look, zero noisy glare!)
     AS = 512
-    as_n = rng.normal(0, 9.0, (AS, AS))
-    as_alb = np.clip(36 + as_n[:, :, None] + np.array([0, 2, 5]), 18, 68).astype(np.uint8)
-    gx = (np.roll(as_n, -1, axis=1) - np.roll(as_n, 1, axis=1)) * 0.04
-    gy = (np.roll(as_n, -1, axis=0) - np.roll(as_n, 1, axis=0)) * 0.04
+    # Low-frequency smooth fBm-like puddle height via downsampled & bicubic-upsampled noise
+    puddle_lo = Image.fromarray((rng.uniform(0, 255, (16, 16))).astype(np.uint8)).resize((AS, AS), Image.Resampling.BICUBIC)
+    puddle_md = Image.fromarray((rng.uniform(0, 255, (48, 48))).astype(np.uint8)).resize((AS, AS), Image.Resampling.BICUBIC)
+    puddle_f = (np.asarray(puddle_lo, dtype=np.float32) * 0.65 + np.asarray(puddle_md, dtype=np.float32) * 0.35) / 255.0
+    fine_grain = rng.normal(0, 3.2, (AS, AS))
+    # Smooth charcoal asphalt albedo (darker inside subtle puddles)
+    puddle_mask = np.clip((puddle_f - 0.56) / 0.16, 0.0, 1.0)
+    base_as = 44.0 - 14.0 * puddle_mask + fine_grain
+    as_alb = np.clip(np.stack([base_as, base_as + 2.0, base_as + 5.0], axis=-1), 20, 66).astype(np.uint8)
+    # Roughness: 0.78 on dry matte asphalt -> 0.08 glossy mirror inside smooth puddles!
+    as_rough = np.clip((0.78 * (1.0 - puddle_mask) + 0.08 * puddle_mask) * 255.0, 18, 220).astype(np.uint8)
+    # Gentle blurred micro-bump normal (flattened inside puddles -> smooth reflections, zero silver sparkle!)
+    bump_img = Image.fromarray(np.clip(128.0 + fine_grain * 4.0, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius=1.2))
+    bump = np.asarray(bump_img, dtype=np.float32) * (1.0 - puddle_mask)
+    gx = (np.roll(bump, -1, axis=1) - np.roll(bump, 1, axis=1)) * 0.012
+    gy = (np.roll(bump, -1, axis=0) - np.roll(bump, 1, axis=0)) * 0.012
     nz = np.ones_like(gx)
     ln = np.sqrt(gx*gx + gy*gy + nz*nz)
     as_nm = np.stack([(-gx/ln)*0.5+0.5, (-gy/ln)*0.5+0.5, (nz/ln)*0.5+0.5], axis=-1)
     Image.fromarray(as_alb).save(os.path.join(TEX_DIR, "asphalt_albedo.png"))
+    Image.fromarray(as_rough).save(os.path.join(TEX_DIR, "asphalt_rough.png"))
     Image.fromarray((as_nm * 255).astype(np.uint8)).save(os.path.join(TEX_DIR, "asphalt_normal.png"))
     print("Generated all PBR PNG textures!")
 
