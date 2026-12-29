@@ -879,7 +879,62 @@ def generate_pbr_textures():
     t_arr = np.asarray(t_img, dtype=np.float32) + rng.normal(0, 5.5, (TW, TW, 3))
     Image.fromarray(np.clip(t_arr, 0, 255).astype(np.uint8)).save(os.path.join(TEX_DIR, "tartan_track_albedo.png"))
 
-    print("Generated all ultra-sharp 2K #flycam-khub-cotco + Stage 130x76m PBR textures!")
+    # 15. PLAIN KTX END-WALL WITH SINGLE VERTICAL STAIR-WINDOW SLIT (1024x1024 — matches final_step_95.png!)
+    EW = 1024
+    e_img = Image.new("RGB", (EW, EW), (238, 240, 244))
+    edr = ImageDraw.Draw(e_img)
+    # Subtle concrete floor slab seam lines across 12 floors
+    for fl in range(12):
+        fy = int(fl * (EW / 12.0))
+        edr.line([(0, fy), (EW, fy)], fill=(214, 218, 224), width=3)
+        # Narrow central recessed stair window slit (signature of BA/BC/BD/H-tower end walls!)
+        edr.rectangle([EW // 2 - 34, fy + 16, EW // 2 + 34, fy + 66], fill=(56, 74, 94), outline=(196, 202, 210), width=3)
+        edr.line([(EW // 2, fy + 16), (EW // 2, fy + 66)], fill=(210, 216, 224), width=3)
+    e_arr = np.asarray(e_img, dtype=np.float32) + rng.normal(0, 2.5, (EW, EW, 3))
+    Image.fromarray(np.clip(e_arr, 0, 255).astype(np.uint8)).save(os.path.join(TEX_DIR, "dorm_endwall_albedo.png"))
+
+    # 16. EXACT BD_D02 CYAN+YELLOW FACADE (1024x1024 — photo-match of final_step_95.png!)
+    BW = 1024
+    b_img = Image.new("RGB", (BW, BW), (48, 204, 222))  # vivid turquoise-cyan wall
+    bdr = ImageDraw.Draw(b_img)
+    # 2 vertical darker-teal window bay columns (at x=210..290 and x=734..814)
+    bdr.rectangle([196, 0, 294, BW], fill=(22, 138, 162))
+    bdr.rectangle([730, 0, 828, BW], fill=(22, 138, 162))
+    # Iconic bright yellow vertical accent patch (mid-upper 5 floors, x=350..500!)
+    bdr.rectangle([344, 145, 512, 620], fill=(244, 228, 72))
+    # 10 residential floor rows of crisp recessed windows
+    for fl in range(10):
+        fy = int(fl * (BW / 10.0))
+        bdr.line([(0, fy), (BW, fy)], fill=(38, 178, 198), width=3)
+        for wx in (68, 216, 372, 444, 560, 646, 750, 888):
+            bdr.rectangle([wx, fy + 24, wx + 56, fy + 74], fill=(42, 62, 84), outline=(228, 236, 242), width=3)
+            bdr.line([(wx + 28, fy + 24), (wx + 28, fy + 74)], fill=(224, 232, 238), width=2)
+    b_arr = np.asarray(b_img, dtype=np.float32) + rng.normal(0, 2.5, (BW, BW, 3))
+    Image.fromarray(np.clip(b_arr, 0, 255).astype(np.uint8)).save(os.path.join(TEX_DIR, "dorm_bd2_cyan_albedo.png"))
+
+    # 17. HIGH-CONTRAST LOUVERED BALCONY FACADE (2048x2048 — matches BB3/BA3-5/BC/BD/BE in final_step_50.png!)
+    LW2 = 2048
+    lv_img = Image.new("RGB", (LW2, LW2), (226, 229, 234))
+    lvdr = ImageDraw.Draw(lv_img)
+    cn2, rn2 = 10, 12
+    cw2, ch2 = LW2 // cn2, LW2 // rn2
+    for r in range(rn2):
+        y0 = r * ch2
+        lvdr.rectangle([0, y0, LW2, y0 + 20], fill=(244, 246, 248))
+        lvdr.rectangle([0, y0 + 20, LW2, y0 + 34], fill=(120, 126, 136))
+        for c_i in range(cn2):
+            x0 = c_i * cw2
+            # Deep shadowed balcony recess with crisp concrete dividers & dense horizontal louver rails
+            bx0, by0, bx1, by1 = x0 + 16, y0 + 28, x0 + cw2 - 16, y0 + ch2 - 4
+            lvdr.rectangle([bx0, by0, bx1, by1], fill=(82, 90, 102))
+            # Upper dark glass bay
+            lvdr.rectangle([bx0 + 8, by0 + 6, bx1 - 8, by0 + 78], fill=(44, 58, 76))
+            # Lower sunshade louver screen (distinctive horizontal concrete/metal slats!)
+            for ly in range(by0 + 82, by1 - 4, 14):
+                lvdr.rectangle([bx0 + 4, ly, bx1 - 4, ly + 6], fill=(198, 202, 208))
+    lv_img.save(os.path.join(TEX_DIR, "dorm_louver_albedo.png"))
+
+    print("Generated all ultra-sharp 2K #flycam-khub-cotco + Stage 130x76m + #flycam-khub-congchinh Dorm PBR textures!")
 
 
 if __name__ == "__main__":

@@ -55,10 +55,10 @@ func apply_preset(idx: int, instant: bool = false) -> void:
 			look = Vector3(0.0, 8.0, -326.0)
 			move_speed = 18.0
 		6:
-			# Cong Chinh KTX Khu B & Full Campus Aerial Overview
-			p = Vector3(0.0, 18.0, 162.0)
-			look = Vector3(0.0, 5.0, 85.0)
-			move_speed = 32.0
+			# Exact #flycam-khub-congchinh Drone Angle overlooking Cổng Chính & all BA-BE towers!
+			p = Vector3(0.0, 56.0, 178.0)
+			look = Vector3(0.0, 10.0, -140.0)
+			move_speed = 36.0
 
 	var dir: Vector3 = (look - p).normalized()
 	target_pos = p

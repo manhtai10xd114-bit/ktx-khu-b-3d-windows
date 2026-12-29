@@ -850,89 +850,276 @@ func _build_central_field_and_cong_chinh() -> void:
 	_add_omni(Vector3(0.0, 5.6, gz + 6.5), Color(1.0, 0.88, 0.66), 1.8, 30.0)
 
 # ============================================================
-# 5. ALL 22 TRUE POLYCHROME KTX DORMITORY TOWERS (EXACT #flycam-khub-cotco COLORS!)
+# 5. ALL KTX KHU B DORMITORY TOWERS — 1:1 PHOTO-MATCH TO #flycam-khub-congchinh!
+#    - Separate louvered balcony long-faces vs plain stucco end-walls with center stair slit
+#    - BA: 2 paired E-W white slabs w/ 2F mint podium + 3 yellow-core twin-slabs (12F)
+#    - BB: BB1 white corner + BB2 cream (3 horizontal silver Inox tanks each!) + 2 yellow-core twins + 10F cyan+yellow SE twin
+#    - BC: 3 parallel E-W white boulevard slabs (12F) + 2 sage-green H-shaped twin-slab towers (14F)
+#    - BD: Exact BD_D02 cyan+yellow tower w/ cobalt roof & 3 Inox tanks + 2 E-W white slabs + 2 pale blue-grey H-towers (12F)
+#    - BE: 16F Symmetrical Open-V Gull-Wing Polychrome Hero + 2 flanking 16F White Open-V Boomerang Towers!
 # ============================================================
+func _make_custom_dorm_mat(tex_path: String, tint: Color, tri_scale: Vector3 = Vector3(0.036, 0.031, 0.036)) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.albedo_texture = _load_tex(tex_path)
+	m.emission_enabled = true
+	m.emission_texture = _load_tex("res://assets/textures/dorm_night_emission.png")
+	m.emission_energy_multiplier = 0.0
+	m.roughness = 0.74
+	m.metallic = 0.04
+	m.uv1_triplanar = true
+	m.uv1_scale = tri_scale
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	dorm_mats.append(m)
+	return m
+
+func _add_slab_oriented(pos: Vector3, len_x: float, dep_z: float, h: float, rot_y: float, m_long: Material, m_end: Material, parent: Node3D = self) -> void:
+	# Core structural body with louvered balcony long faces (North/South in local space, width=len_x)
+	# and crisp plain stucco end-walls with narrow vertical stair slit on East/West ends!
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation.y = rot_y
+	parent.add_child(holder)
+	_add_box(Vector3.ZERO, Vector3(len_x, h, dep_z), m_long, 0.0, holder)
+	# Thin clean stucco end-wall claddings on local -X and +X ends (prevents fake balconies on gable ends!)
+	_add_box(Vector3(-len_x * 0.5 - 0.04, 0.0, 0.0), Vector3(0.08, h, dep_z + 0.04), m_end, 0.0, holder)
+	_add_box(Vector3( len_x * 0.5 + 0.04, 0.0, 0.0), Vector3(0.08, h, dep_z + 0.04), m_end, 0.0, holder)
+
+func _add_inox_tanks(pos: Vector3, rot_y: float = 0.0, parent: Node3D = self) -> void:
+	# 3 Horizontal Cylindrical Metallic Silver Inox Water Tanks on rooftop cradles (signature of BB1, BB2, BD_D02!)
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation.y = rot_y
+	parent.add_child(holder)
+	var m_inox := _make_std_mat(Color(0.84, 0.87, 0.90), 0.22, 0.86)
+	for i in [-2.6, 0.0, 2.6]:
+		var tank := _add_cyl(Vector3(i, 1.05, 0.0), 0.78, 0.78, 2.8, m_inox, 14, holder)
+		tank.rotation.x = PI * 0.5
+		_add_box(Vector3(i, 0.32, -0.8), Vector3(1.1, 0.64, 0.16), mat_granite_dark, 0.0, holder)
+		_add_box(Vector3(i, 0.32,  0.8), Vector3(1.1, 0.64, 0.16), mat_granite_dark, 0.0, holder)
+
 func _build_all_22_polychrome_dorms() -> void:
-	var m_white := _make_dorm_mat(Color(0.92, 0.93, 0.95))
-	var m_cyan  := _make_dorm_mat(Color(0.32, 0.78, 0.92))
-	var m_cream := _make_dorm_mat(Color(0.95, 0.90, 0.78))
-	var m_olive := _make_dorm_mat(Color(0.84, 0.85, 0.74))
-	var m_slate := _make_dorm_mat(Color(0.76, 0.82, 0.88))
-	var m_coral := _make_dorm_mat(Color(0.90, 0.34, 0.30))
+	var m_louver_w := _make_custom_dorm_mat("res://assets/textures/dorm_louver_albedo.png", Color(0.94, 0.95, 0.97), Vector3(0.036, 0.032, 0.036))
+	var m_louver_g := _make_custom_dorm_mat("res://assets/textures/dorm_louver_albedo.png", Color(0.80, 0.85, 0.88), Vector3(0.036, 0.032, 0.036))
+	var m_louver_s := _make_custom_dorm_mat("res://assets/textures/dorm_louver_albedo.png", Color(0.76, 0.82, 0.72), Vector3(0.036, 0.032, 0.036))
+	var m_louver_c := _make_custom_dorm_mat("res://assets/textures/dorm_louver_albedo.png", Color(0.24, 0.78, 0.92), Vector3(0.036, 0.032, 0.036))
+	var m_louver_r := _make_custom_dorm_mat("res://assets/textures/dorm_louver_albedo.png", Color(0.88, 0.24, 0.30), Vector3(0.036, 0.032, 0.036))
+	var m_louver_y := _make_custom_dorm_mat("res://assets/textures/dorm_louver_albedo.png", Color(0.96, 0.90, 0.24), Vector3(0.036, 0.032, 0.036))
+	var m_louver_t := _make_custom_dorm_mat("res://assets/textures/dorm_louver_albedo.png", Color(0.22, 0.58, 0.72), Vector3(0.036, 0.032, 0.036))
 
-	var m_teal_base   := _make_std_mat(Color(0.09, 0.34, 0.42), 0.58)
-	var m_navy_base   := _make_std_mat(Color(0.10, 0.22, 0.46), 0.52)
-	var m_yellow_core := _make_std_mat(Color(0.94, 0.80, 0.22), 0.64)
-	var m_ochre_base  := _make_std_mat(Color(0.86, 0.66, 0.24), 0.66)
+	var m_end_w := _make_custom_dorm_mat("res://assets/textures/dorm_endwall_albedo.png", Color(0.94, 0.95, 0.97), Vector3(0.038, 0.028, 0.038))
+	var m_end_g := _make_custom_dorm_mat("res://assets/textures/dorm_endwall_albedo.png", Color(0.78, 0.83, 0.87), Vector3(0.038, 0.028, 0.038))
+	var m_end_s := _make_custom_dorm_mat("res://assets/textures/dorm_endwall_albedo.png", Color(0.75, 0.81, 0.71), Vector3(0.038, 0.028, 0.038))
+	var m_end_c := _make_custom_dorm_mat("res://assets/textures/dorm_endwall_albedo.png", Color(0.24, 0.78, 0.92), Vector3(0.038, 0.028, 0.038))
+	var m_cream := _make_custom_dorm_mat("res://assets/textures/dorm_day_albedo.png", Color(0.94, 0.90, 0.80), Vector3(0.038, 0.032, 0.038))
 
-	# Helper to construct a crisp detailed KTX dormitory block with real podium, stair core, roof & water tanks!
-	var build_tower = func(tx: float, tz: float, tw: float, td: float, floors: int, wall_m: Material, base_m: Material, roof_m: Material, yellow_core: bool, water_tanks: bool, terra_trim: bool) -> void:
-		var h_tot: float = float(floors) * 3.15
-		var pod_h: float = 6.2
-		# 2-story commercial podium base
-		_add_box(Vector3(tx, pod_h * 0.5, tz), Vector3(tw + 1.2, pod_h, td + 1.2), base_m)
-		# Main louvered residential tower
+	# Exact BD_D02 cyan+yellow texture mapped cleanly onto every face of BD_D02
+	var m_bd2 := StandardMaterial3D.new()
+	m_bd2.albedo_texture = _load_tex("res://assets/textures/dorm_bd2_cyan_albedo.png")
+	m_bd2.emission_enabled = true
+	m_bd2.emission_texture = _load_tex("res://assets/textures/dorm_night_emission.png")
+	m_bd2.emission_energy_multiplier = 0.0
+	m_bd2.roughness = 0.70
+	m_bd2.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	dorm_mats.append(m_bd2)
+
+	var m_teal_base   := _make_std_mat(Color(0.09, 0.30, 0.40), 0.56)
+	var m_navy_base   := _make_std_mat(Color(0.09, 0.22, 0.48), 0.52)
+	var m_brown_base  := _make_std_mat(Color(0.24, 0.22, 0.20), 0.62)
+	var m_mint_podium := _make_std_mat(Color(0.62, 0.86, 0.84), 0.55)
+	var m_cream_base  := _make_std_mat(Color(0.84, 0.74, 0.62), 0.64)
+	var m_yellow_core := _make_std_mat(Color(0.92, 0.88, 0.20), 0.62)
+	var m_peach_roof  := _make_std_mat(Color(0.88, 0.62, 0.44), 0.74)
+	var m_cobalt_roof := _make_std_mat(Color(0.05, 0.42, 0.84), 0.52)
+	var m_white_roof  := _make_std_mat(Color(0.92, 0.94, 0.96), 0.68)
+	var m_ochre_base  := _make_std_mat(Color(0.86, 0.76, 0.58), 0.66)
+
+	# --- ARCHETYPE 1: SLENDER E-W BOULEVARD WHITE SLAB (BA1/BA2, BC1-3, BD3-4) ---
+	var build_ew_slab = func(tx: float, tz: float, len_x: float, dep_z: float, floors: int, has_teal_base: bool) -> void:
+		var h_tot: float = float(floors) * 3.10
+		var pod_h: float = 6.0
+		if has_teal_base:
+			_add_box(Vector3(tx, pod_h * 0.5, tz), Vector3(len_x + 0.6, pod_h, dep_z + 0.6), m_teal_base)
+		else:
+			_add_box(Vector3(tx, pod_h * 0.5, tz), Vector3(len_x, pod_h, dep_z), m_end_w)
 		var bh: float = h_tot - pod_h
-		_add_box(Vector3(tx, pod_h + bh * 0.5, tz), Vector3(tw, bh, td), wall_m)
-		# Upper trim band / roof parapet fascia
-		_add_box(Vector3(tx, h_tot - 0.8, tz), Vector3(tw + 0.5, 1.5, td + 0.5), mat_terracotta if terra_trim else base_m)
-		# Authentic light-blue or mint flat roof slab
-		_add_box(Vector3(tx, h_tot + 0.25, tz), Vector3(tw - 0.6, 0.5, td - 0.6), roof_m)
-		# Terracotta-red central mechanical stair penthouse on roof
-		_add_box(Vector3(tx, h_tot + 1.9, tz), Vector3(minf(tw * 0.36, 12.0), 3.0, minf(td * 0.36, 12.0)), mat_terracotta)
-		# Bright yellow vertical central stair core (signature of BA3-BA5, BB3, BB4-BB5!)
-		if yellow_core:
-			_add_box(Vector3(tx, pod_h + bh * 0.5, tz), Vector3(5.6, bh + 0.4, td + 0.65), m_yellow_core)
-		# 3 White Cylindrical Rooftop Water Tanks (signature of BD_D02!)
-		if water_tanks:
-			for wt_i in [-2.6, 0.0, 2.6]:
-				_add_cyl(Vector3(tx + wt_i, h_tot + 4.3, tz), 0.95, 0.95, 2.2, mat_white_paint, 14)
+		_add_slab_oriented(Vector3(tx, pod_h + bh * 0.5, tz), len_x, dep_z, bh, 0.0, m_louver_w, m_end_w)
+		# Crisp 12F dark-teal/navy top cornice band + sloped light-blue roof + terracotta central penthouse!
+		_add_box(Vector3(tx, h_tot - 0.9, tz), Vector3(len_x + 0.45, 1.8, dep_z + 0.45), m_teal_base)
+		_add_box(Vector3(tx, h_tot + 0.35, tz), Vector3(len_x + 0.8, 0.65, dep_z + 0.8), mat_roof_blue)
+		_add_box(Vector3(tx, h_tot + 2.0, tz), Vector3(9.0, 2.8, 7.2), mat_terracotta)
 
-	# --- CLUSTER BA (West Front — BA1/BA2 white+teal; BA3/BA4/BA5 white+bright yellow cores + terracotta sports court!) ---
-	build_tower.call(-96.0,   48.0, 29.7, 73.2, 12, m_white, m_teal_base, mat_roof_blue, false, false, false) # BA1-BA2
-	build_tower.call(-148.0,  54.0, 27.3, 63.8, 12, m_white, m_teal_base, mat_roof_blue, true,  false, false) # BA3
-	build_tower.call(-198.0,  54.0, 28.5, 62.7, 12, m_white, m_teal_base, mat_roof_blue, true,  false, false) # BA4
-	build_tower.call(-148.0, -28.0, 27.4, 63.8, 12, m_white, m_teal_base, mat_roof_blue, true,  false, false) # BA5
-	# Terracotta-orange sports court between BA3 and BA5
-	_add_box(Vector3(-148.0, 0.16, 12.0), Vector3(36.0, 0.22, 26.0), mat_terracotta)
+	# --- ARCHETYPE 2: YELLOW-CORE TWIN-SLAB (BA3/BA4/BA5, BB3/BB5, and 10F cyan BB4!) ---
+	# Exact photo-match of BB3 in final_step_95.png: 2 wings + projecting bright-yellow central core rising 1F taller w/ peach roof!
+	var build_yellow_twin = func(tx: float, tz: float, rot_y: float, floors: int, is_cyan: bool) -> void:
+		var holder := Node3D.new()
+		holder.position = Vector3(tx, 0.0, tz)
+		holder.rotation.y = rot_y
+		add_child(holder)
+		var h_tot: float = float(floors) * 3.10
+		var pod_h: float = 6.0
+		var bh: float = h_tot - pod_h
+		var w_mat: Material = m_louver_c if is_cyan else m_louver_w
+		var e_mat: Material = m_end_c if is_cyan else m_end_w
+		var b_mat: Material = m_navy_base if is_cyan else m_teal_base
+		# 2F continuous dark-teal/navy podium (local X = length 62m, Z = depth 15.5m)
+		_add_box(Vector3(0.0, pod_h * 0.5, 0.0), Vector3(62.4, pod_h, 16.0), b_mat, 0.0, holder)
+		# Left & Right louvered residential wings (each 25.5m long x 15.2m deep)
+		for wx in [-18.2, 18.2]:
+			_add_slab_oriented(Vector3(wx, pod_h + bh * 0.5, 0.0), 25.5, 15.2, bh, 0.0, w_mat, e_mat, holder)
+			# Dark-teal / cobalt top cornice band & crisp flat white wing roof!
+			_add_box(Vector3(wx, h_tot - 0.85, 0.0), Vector3(25.9, 1.7, 15.7), m_cobalt_roof if is_cyan else b_mat, 0.0, holder)
+			_add_box(Vector3(wx, h_tot + 0.25, 0.0), Vector3(25.0, 0.45, 14.6), m_white_roof, 0.0, holder)
+		# Projecting Bright-Yellow Central Core (11.6m wide x 18.2m deep, +2.3m taller than wings, flat peach-terracotta roof!)
+		var core_h: float = bh + 2.3
+		_add_box(Vector3(0.0, pod_h + core_h * 0.5, 0.8), Vector3(11.6, core_h, 18.0), m_yellow_core, 0.0, holder)
+		# Dark recessed stair windows along the projecting yellow front face!
+		for fl in range(floors - 2):
+			var fy: float = pod_h + 1.6 + float(fl) * 3.10
+			_add_box(Vector3(0.0, fy, 9.88), Vector3(4.8, 1.35, 0.14), mat_granite_dark, 0.0, holder)
+		_add_box(Vector3(0.0, h_tot + 2.55, 0.8), Vector3(10.8, 0.45, 17.2), m_peach_roof, 0.0, holder)
 
-	# --- CLUSTER BB (East Front — BB1 white, BB2 cream+terracotta trim, BB3 yellow core, BB4/BB5 bright cyan+yellow core!) ---
-	build_tower.call( 94.0,   72.0, 32.0, 31.3, 12, m_white, m_teal_base, mat_roof_blue, false, false, false) # BB1
-	build_tower.call( 94.0,   22.0, 32.0, 38.3, 10, m_cream, m_teal_base, mat_roof_mint, false, false, true)  # BB2
-	build_tower.call( 148.0,  52.0, 30.8, 68.5, 12, m_white, m_teal_base, mat_roof_blue, true,  false, false) # BB3
-	build_tower.call( 162.0, -18.0, 68.9, 29.0, 12, m_cyan,  m_navy_base, mat_roof_blue, true,  false, false) # BB4
-	build_tower.call( 148.0, -78.0, 30.9, 68.5, 12, m_cyan,  m_navy_base, mat_roof_blue, true,  false, false) # BB5
+	# --- ARCHETYPE 3: H-SHAPED TWIN-SLAB TOWER (BC 14F Sage-Green & BD 12F Light Blue-Grey!) ---
+	# Exact photo-match of upper-left & upper-right towers in final_step_50.png & final_step_95.png!
+	var build_h_tower = func(tx: float, tz: float, floors: int, is_sage: bool) -> void:
+		var h_tot: float = float(floors) * 3.10
+		var pod_h: float = 6.0
+		var bh: float = h_tot - pod_h
+		var l_mat: Material = m_louver_s if is_sage else m_louver_g
+		var e_mat: Material = m_end_s if is_sage else m_end_g
+		var b_mat: Material = m_brown_base if is_sage else m_teal_base
+		var r_mat: Material = m_white_roof if is_sage else mat_roof_blue
+		# 2 parallel N-S slabs (each 13.5m wide x 52m long, spaced 24m apart along X -> rotated 90 deg so end-walls face N/S!)
+		for sx in [-12.2, 12.2]:
+			_add_box(Vector3(tx + sx, pod_h * 0.5, tz), Vector3(14.0, pod_h, 52.4), b_mat)
+			_add_slab_oriented(Vector3(tx + sx, pod_h + bh * 0.5, tz), 52.0, 13.4, bh, PI * 0.5, l_mat, e_mat)
+			_add_box(Vector3(tx + sx, h_tot + 0.25, tz), Vector3(13.8, 0.50, 52.4), r_mat)
+		# Recessed central linking core + terracotta rooftop penthouse!
+		_add_box(Vector3(tx, h_tot * 0.5, tz), Vector3(13.0, h_tot - 0.6, 16.0), l_mat)
+		_add_box(Vector3(tx, h_tot + 1.6, tz), Vector3(14.5, 2.8, 13.5), m_peach_roof)
 
-	# --- CLUSTER BC (West Rear — C1-C4 white+teal+blue skylight podium; C5-C6 warm olive-cream+terracotta terrace!) ---
-	build_tower.call(-98.0, -125.0, 34.5, 74.3, 12, m_white, m_teal_base, mat_roof_blue, false, false, false) # BC1-C2
-	build_tower.call(-98.0, -218.0, 34.5, 75.5, 12, m_white, m_teal_base, mat_roof_blue, false, false, false) # BC3-C4
-	# Connecting terracotta podium + bright-blue skylight between C1-C2 & C3-C4
-	_add_box(Vector3(-98.0, 3.0, -172.0), Vector3(26.0, 6.0, 20.0), mat_terracotta)
-	_add_box(Vector3(-98.0, 6.2, -172.0), Vector3(14.0, 0.4, 10.0), mat_skylight)
-	build_tower.call(-164.0, -178.0, 46.3, 117.3, 14, m_olive, m_teal_base, mat_roof_mint, false, false, false) # BC5-C6
+	# --- ARCHETYPE 4: 16F SYMMETRICAL OPEN-V GULL-WING POLYCHROME BE HERO (top-center of final_step_50.png!) ---
+	var build_be_gullwing = func(tx: float, tz: float) -> void:
+		var floors: int = 16
+		var h_tot: float = float(floors) * 3.10
+		var pod_h: float = 6.4
+		var bh: float = h_tot - pod_h
+		# Central 2-bay Teal-Blue Spine + 2F Warm Beige Colonnade Podium facing South (+Z)
+		_add_box(Vector3(tx, pod_h * 0.5, tz + 2.0), Vector3(30.0, pod_h, 24.0), m_ochre_base)
+		_add_box(Vector3(tx, pod_h + bh * 0.5, tz), Vector3(11.0, bh, 21.0), m_louver_t)
+		_add_box(Vector3(tx, h_tot - 1.0, tz), Vector3(11.6, 2.0, 21.6), m_cobalt_roof)
+		_add_box(Vector3(tx, h_tot + 0.3, tz), Vector3(11.2, 0.55, 21.2), mat_roof_blue)
+		# Left & Right Angled Open-V Swept Gull-Wings (+-11 deg facing South!) with EXACT vertical color stripes!
+		for sgn in [-1.0, 1.0]:
+			var wing := Node3D.new()
+			wing.position = Vector3(tx + sgn * 5.2, 0.0, tz)
+			wing.rotation.y = -sgn * 0.19 # sweeps forward toward South (+Z) like a wide boomerang!
+			add_child(wing)
+			# Segment 1 (Inner 3 bays): Vivid Coral-Red / Crimson (width 16.5m)
+			_add_box(Vector3(sgn * 8.2, pod_h * 0.5, 0.0), Vector3(17.0, pod_h, 20.4), m_navy_base, 0.0, wing)
+			_add_box(Vector3(sgn * 8.2, pod_h + bh * 0.5, 0.0), Vector3(16.6, bh, 19.6), m_louver_r, 0.0, wing)
+			# Segment 2 (Mid 3 bays): Bright Sky-Blue / Cyan (width 15.0m)
+			_add_box(Vector3(sgn * 23.8, pod_h * 0.5, 0.0), Vector3(15.6, pod_h, 20.4), m_navy_base, 0.0, wing)
+			_add_box(Vector3(sgn * 23.8, pod_h + bh * 0.5, 0.0), Vector3(15.2, bh, 19.6), m_louver_c, 0.0, wing)
+			# Segment 3 (1-bay Vertical Bright Yellow Stripe!)
+			_add_box(Vector3(sgn * 33.4, pod_h + bh * 0.5, 0.0), Vector3(4.2, bh, 20.0), m_louver_y, 0.0, wing)
+			# Segment 4 (Outer Cyan End-Cap!)
+			_add_box(Vector3(sgn * 37.8, pod_h * 0.5, 0.0), Vector3(5.2, pod_h, 20.4), m_navy_base, 0.0, wing)
+			_add_box(Vector3(sgn * 37.8, pod_h + bh * 0.5, 0.0), Vector3(4.8, bh, 19.8), m_louver_c, 0.0, wing)
+			# Continuous 16F Cobalt-Blue Top Cornice & Cyan/Sky-Blue Flat Roof
+			_add_box(Vector3(sgn * 20.4, h_tot - 1.0, 0.0), Vector3(41.2, 2.0, 20.6), m_cobalt_roof, 0.0, wing)
+			_add_box(Vector3(sgn * 20.4, h_tot + 0.3, 0.0), Vector3(40.6, 0.55, 20.0), mat_roof_blue, 0.0, wing)
 
-	# --- CLUSTER BD (East Rear — D2 bright cyan+3 white rooftop tanks! D3-D4 white+skylight; D5-D6 pale blue-grey!) ---
-	build_tower.call( 94.0, -112.0, 33.3, 38.3, 12, m_cyan,  m_navy_base, mat_roof_blue, false, true,  false) # BD_D02
-	build_tower.call( 98.0, -204.0, 34.4, 75.5, 12, m_white, m_teal_base, mat_roof_blue, false, false, false) # BD_D03-D04
-	_add_box(Vector3( 96.0, 3.0, -150.0), Vector3(26.0, 6.0, 24.0), mat_terracotta)
-	_add_box(Vector3( 96.0, 6.2, -150.0), Vector3(14.0, 0.4, 12.0), mat_skylight)
-	build_tower.call( 166.0, -178.0, 51.0, 117.3, 14, m_slate, m_teal_base, mat_roof_blue, false, false, false) # BD_D05-D06
+	# --- ARCHETYPE 5: 16F WHITE/LIGHT-GREY OPEN-V BOOMERANG TOWER (NW & NE flanking BE!) ---
+	var build_white_v = func(tx: float, tz: float, yaw_face: float) -> void:
+		var holder := Node3D.new()
+		holder.position = Vector3(tx, 0.0, tz)
+		holder.rotation.y = yaw_face
+		add_child(holder)
+		var h_tot: float = 16.0 * 3.10
+		var pod_h: float = 6.2
+		var bh: float = h_tot - pod_h
+		for sgn in [-1.0, 1.0]:
+			var w := Node3D.new()
+			w.rotation.y = -sgn * 0.28
+			holder.add_child(w)
+			_add_box(Vector3(sgn * 14.5, pod_h * 0.5, 0.0), Vector3(29.5, pod_h, 17.5), mat_granite_dark, 0.0, w)
+			_add_slab_oriented(Vector3(sgn * 14.5, pod_h + bh * 0.5, 0.0), 29.0, 16.8, bh, 0.0, m_louver_w, m_end_w, w)
+			_add_box(Vector3(sgn * 14.5, h_tot - 0.65, 0.0), Vector3(29.4, 1.3, 17.2), mat_granite_dark, 0.0, w)
+			_add_box(Vector3(sgn * 14.5, h_tot + 0.25, 0.0), Vector3(28.6, 0.45, 16.4), m_white_roof, 0.0, w)
+		_add_box(Vector3(0.0, h_tot + 1.5, 0.0), Vector3(11.0, 2.6, 11.0), m_end_w, 0.0, holder)
 
-	# --- CLUSTER BE (North Axis Behind Star Plaza & Crescent Basin — HERO POLYCHROME BLOCK!) ---
-	# BE_E02 & BE_E03: Connected 16F twin block -> bright cyan side wings + vertical yellow stripes + vivid coral-red center + ochre curved portico!
-	build_tower.call(-24.0, -386.0, 30.0, 24.5, 16, m_cyan,  m_navy_base, mat_roof_blue, false, false, false) # BE_E02
-	build_tower.call( 24.0, -386.0, 30.0, 24.5, 16, m_cyan,  m_navy_base, mat_roof_blue, false, false, false) # BE_E03
-	# Vivid coral-red central connecting tower + vertical bright-yellow end-wall stripes + ochre 2F portico!
-	_add_box(Vector3(0.0, 26.0, -384.0), Vector3(22.0, 48.0, 22.0), m_coral)
-	_add_box(Vector3(-39.2, 26.0, -386.0), Vector3(1.2, 46.0, 6.0), m_yellow_core)
-	_add_box(Vector3( 39.2, 26.0, -386.0), Vector3(1.2, 46.0, 6.0), m_yellow_core)
-	_add_box(Vector3(0.0, 3.2, -371.5), Vector3(34.0, 6.4, 7.5), m_ochre_base)
-	# BE_E01 & BE_E04: 16F crisp white/light-grey towers + dark-teal bases + cyan-teal bike shelter!
-	build_tower.call(-92.0, -340.0, 36.0, 28.0, 16, m_white, m_teal_base, mat_roof_blue, false, false, false) # BE_E01
-	build_tower.call( 92.0, -340.0, 36.0, 28.0, 16, m_white, m_teal_base, mat_roof_blue, false, false, false) # BE_E04
-	_add_box(Vector3(-124.0, 2.2, -334.0), Vector3(18.0, 0.35, 34.0), mat_cyan_booth) # Cyan-teal parking shelter behind BE_E01
-	build_tower.call(-64.0, -438.0, 42.0, 26.0, 16, m_white, m_teal_base, mat_roof_blue, false, false, false)
-	build_tower.call( 64.0, -438.0, 42.0, 26.0, 16, m_white, m_teal_base, mat_roof_blue, false, false, false)
+	# =========================================================================
+	# PLACE ALL VERIFIED CLUSTERS EXACTLY AS SEEN IN #flycam-khub-congchinh!
+	# =========================================================================
+
+	# 1. WEST FRONT — CLUSTER BA (5 Buildings, all 12F!)
+	# BA1 & BA2: Twin E-W slender white slabs paired N-S along West Blvd, linked by 2F mint-green commercial podium!
+	build_ew_slab.call(-92.0,  78.0, 32.0, 14.5, 12, false) # BA1 Front-South
+	build_ew_slab.call(-92.0,  46.0, 32.0, 14.5, 12, false) # BA2 Front-North (BQL_BA)
+	_add_box(Vector3(-79.0, 3.1, 62.0), Vector3(11.5, 6.2, 49.0), m_mint_podium) # Iconic 2F mint-green commercial connector!
+	# BA Inner-East Yellow-Core Twin-Slab (just north of BA1/BA2, rotated N-S w/ yellow core facing EAST toward boulevard!)
+	build_yellow_twin.call(-92.0, -14.0, PI * 0.5, 12, false)
+	# BA SW & NW Outer Yellow-Core Twin-Slabs (west of front pair, oriented E-W!)
+	build_yellow_twin.call(-162.0, 62.0, 0.0, 12, false)
+	build_yellow_twin.call(-162.0, -8.0, 0.0, 12, false)
+	# Terracotta sports court between BA outer blocks
+	_add_box(Vector3(-162.0, 0.16, 28.0), Vector3(36.0, 0.22, 24.0), mat_terracotta)
+
+	# 2. EAST FRONT — CLUSTER BB (5 Buildings!)
+	# BB1 (Front-West Boulevard Corner Tower, bottom-right of final_step_50.png): 12F white + 2F teal + blue roof rim + terracotta deck + 3 Inox tanks!
+	_add_box(Vector3(92.0, 3.1, 74.0), Vector3(27.2, 6.2, 27.2), m_teal_base)
+	_add_slab_oriented(Vector3(92.0, 6.2 + 15.5, 74.0), 26.4, 26.0, 31.0, 0.0, m_louver_w, m_end_w)
+	_add_box(Vector3(92.0, 36.4, 74.0), Vector3(27.0, 1.8, 26.6), m_teal_base)
+	_add_box(Vector3(92.0, 37.6, 74.0), Vector3(28.0, 0.7, 27.6), mat_roof_blue) # Sloped light-blue metal roof rim
+	_add_box(Vector3(92.0, 38.05, 74.0), Vector3(19.5, 0.4, 19.0), m_peach_roof) # Terracotta flat inner deck
+	_add_inox_tanks(Vector3(92.0, 38.25, 74.0), 0.0)
+
+	# BB2 (Second Boulevard Tower — BQL_BB pin, warm cream/ivory 12F, NO dark teal, flat terracotta deck + 3 Inox tanks!)
+	_add_box(Vector3(92.0, 3.0, 36.0), Vector3(26.6, 6.0, 26.6), m_cream_base)
+	_add_box(Vector3(92.0, 6.0 + 15.5, 36.0), Vector3(26.0, 31.0, 26.0), m_cream)
+	_add_box(Vector3(92.0, 37.4, 36.0), Vector3(26.4, 0.8, 26.4), m_peach_roof)
+	_add_box(Vector3(96.0, 39.0, 34.0), Vector3(8.0, 2.8, 7.0), m_cream_base) # Cream stair penthouse
+	_add_inox_tanks(Vector3(88.0, 37.8, 37.0), 0.0)
+
+	# BB3 (Inner-West Yellow-Core Twin-Slab, north of BB2, N-S w/ yellow core facing WEST toward boulevard! Exact match of final_step_95.png!)
+	build_yellow_twin.call(94.0, -18.0, -PI * 0.5, 12, false)
+	# BB5 (East Outer Yellow-Core Twin-Slab, east of BB2/BB3, N-S w/ yellow core facing WEST!)
+	build_yellow_twin.call(162.0, 14.0, -PI * 0.5, 12, false)
+	# BB4 (SE Perimeter 10F Bright Cyan+Yellow Twin-Slab — visibly 2 floors shorter, oriented E-W!)
+	build_yellow_twin.call(160.0, 82.0, 0.0, 10, true)
+
+	# 3. WEST-NORTH — CLUSTER BC (North of Cross-Street Z=-130)
+	# 3 Parallel E-W White Boulevard Slabs (12F each, rear pair linked by 2F white podium!)
+	build_ew_slab.call(-94.0, -148.0, 32.0, 14.5, 12, true)
+	build_ew_slab.call(-94.0, -198.0, 32.0, 14.5, 12, true)
+	build_ew_slab.call(-94.0, -238.0, 32.0, 14.5, 12, true)
+	_add_box(Vector3(-94.0, 3.0, -218.0), Vector3(22.0, 6.0, 26.0), m_end_w)
+	# 2 Sage-Green 14F H-Shaped Twin-Slab Towers (BQL_BC — visibly taller by 2 floors!)
+	build_h_tower.call(-166.0, -154.0, 14, true)
+	build_h_tower.call(-166.0, -224.0, 14, true)
+
+	# 4. EAST-NORTH — CLUSTER BD (North of Cross-Street Z=-130)
+	# BD_D02 (Exact SW Cyan+Yellow Boulevard Tower from final_step_95.png: 12F, 2F navy base, cobalt roof + 3 silver Inox tanks!)
+	_add_box(Vector3(92.0, 3.2, -148.0), Vector3(27.0, 6.4, 27.0), m_navy_base)
+	_add_box(Vector3(92.0, 6.4 + 14.4, -148.0), Vector3(26.4, 28.8, 26.4), m_bd2)
+	_add_box(Vector3(92.0, 36.2, -148.0), Vector3(27.0, 2.0, 27.0), m_cobalt_roof)
+	_add_box(Vector3(92.0, 37.5, -148.0), Vector3(27.2, 0.6, 27.2), m_cobalt_roof)
+	_add_box(Vector3(92.0, 38.0, -148.0), Vector3(13.0, 0.4, 10.0), m_peach_roof)
+	_add_inox_tanks(Vector3(92.0, 38.2, -148.0), 0.0)
+	# 2 Parallel E-W White Boulevard Slabs immediately north of BD_D02 (BQL_BD, 12F each)
+	build_ew_slab.call(94.0, -198.0, 32.0, 14.5, 12, true)
+	build_ew_slab.call(94.0, -238.0, 32.0, 14.5, 12, true)
+	# 2 Light Blue-Grey 12F H-Shaped Twin-Slab Towers east of BD_D02 (exact match of upper-right final_step_95.png!)
+	build_h_tower.call(166.0, -154.0, 12, false)
+	build_h_tower.call(166.0, -224.0, 12, false)
+
+	# 5. CENTER-NORTH — CLUSTER BE (16F Colorful Gull-Wing Hero + 2 Flanking 16F White Open-V Towers!)
+	build_be_gullwing.call(0.0, -386.0)
+	build_white_v.call(-96.0, -338.0,  0.38) # NW 16F White V-Building facing SE
+	build_white_v.call( 96.0, -338.0, -0.38) # NE 16F White V-Building facing SW (BQL_BE)
+	# Cyan-blue corrugated parking shelter near western perimeter behind BE_NW
+	_add_box(Vector3(-128.0, 2.2, -332.0), Vector3(18.0, 0.35, 34.0), mat_cyan_booth)
 
 # ============================================================
 # 6. BROAD-CANOPY TROPICAL SHADE TREES & PHUONG VI FLAME TREES (final_step_70.png!)
