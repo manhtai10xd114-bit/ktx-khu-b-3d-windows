@@ -730,7 +730,156 @@ def generate_pbr_textures():
     g_alb.save(os.path.join(TEX_DIR, "gate_sign_albedo.png"))
     g_emi.save(os.path.join(TEX_DIR, "gate_sign_emission.png"))
 
-    print("Generated all ultra-sharp 2K #flycam-khub-cotco PBR textures!")
+    # 9. GIANT STAGE LED SCREEN — ĐHQG-HCM CONCERT BACKDROP (2048x768 Albedo + Emission!)
+    LW, LH = 2048, 768
+    l_img = Image.new("RGB", (LW, LH), (8, 22, 86))
+    ldr = ImageDraw.Draw(l_img)
+    # Deep royal-blue to electric-cyan radial concert glow
+    yy, xx = np.mgrid[0:LH, 0:LW]
+    dx = (xx - LW * 0.5) / (LW * 0.45)
+    dy = (yy - LH * 0.48) / (LH * 0.55)
+    rad = np.sqrt(dx * dx + dy * dy)
+    glow = np.clip(1.0 - rad, 0.0, 1.0) ** 1.4
+    bg = np.zeros((LH, LW, 3), dtype=np.float32)
+    bg[:, :, 0] = 10 + 36 * glow
+    bg[:, :, 1] = 24 + 145 * glow
+    bg[:, :, 2] = 95 + 160 * glow
+    # Light-burst rays & twinkling concert stars
+    for k in range(28):
+        ang = k * (math.pi * 2.0 / 28.0)
+        ex = int(LW * 0.5 + math.cos(ang) * 1150)
+        ey = int(LH * 0.48 + math.sin(ang) * 520)
+        tmp = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
+        tdr = ImageDraw.Draw(tmp)
+        tdr.line([(LW // 2, LH // 2), (ex, ey)], fill=(90, 185, 255), width=3)
+        bg = np.asarray(tmp, dtype=np.float32) * 0.15 + bg * 0.85
+    l_img = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
+    ldr = ImageDraw.Draw(l_img)
+    for k in range(180):
+        sx = int(rng.uniform(40, LW - 40))
+        sy = int(rng.uniform(30, LH - 30))
+        sr = int(rng.uniform(1, 4))
+        ldr.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(215, 240, 255))
+    # Official stylized V-wing ĐHQG-HCM emblem centered above title!
+    cx = LW // 2
+    for i_s in range(5):
+        ox = -140 + i_s * 26
+        ldr.polygon([(cx + ox, 110), (cx + ox + 16, 110), (cx + ox + 112, 340), (cx + ox + 96, 340)], fill=(115, 225, 255))
+    for i_h in range(5):
+        hy = 128 + i_h * 42
+        ldr.polygon([(cx + 12 + i_h * 12, hy), (cx + 188 - i_h * 10, hy), (cx + 180 - i_h * 10, hy + 24), (cx + 4 + i_h * 12, hy + 24)], fill=(235, 245, 255))
+    f_led1 = ImageFont.truetype(fpath, 104) if fpath else ImageFont.load_default()
+    f_led2 = ImageFont.truetype(fpath, 44) if fpath else ImageFont.load_default()
+    lt1 = "ĐHQG-HCM"
+    lt2 = "KÝ TÚC XÁ KHU B · SÂN KHẤU ĐA NĂNG & SỰ KIỆN"
+    lb1 = ldr.textbbox((0, 0), lt1, font=f_led1)
+    lb2 = ldr.textbbox((0, 0), lt2, font=f_led2)
+    ldr.text(((LW - (lb1[2] - lb1[0])) // 2, 405), lt1, font=f_led1, fill=(255, 255, 255))
+    ldr.text(((LW - (lb2[2] - lb2[0])) // 2, 548), lt2, font=f_led2, fill=(165, 232, 255))
+    # Subtle magenta/cyan LED border frame
+    ldr.rectangle([16, 16, LW - 16, LH - 16], outline=(110, 220, 255), width=8)
+    l_img.save(os.path.join(TEX_DIR, "stage_led_albedo.png"))
+    l_img.save(os.path.join(TEX_DIR, "stage_led_emission.png"))
+
+    # 10. KTX & ĐTĐH MONUMENTAL LOGO SIGN (1024x1024 — matches san_khau_quang_truong_dem!)
+    MW, MH = 1024, 1024
+    m_img = Image.new("RGB", (MW, MH), (242, 244, 248))
+    mdr = ImageDraw.Draw(m_img)
+    mcx = MW // 2
+    # Blue/cyan V-wing emblem on upper 60%
+    for i_s in range(5):
+        ox = -310 + i_s * 54
+        mdr.polygon([(mcx + ox, 110), (mcx + ox + 36, 110), (mcx + ox + 215, 560), (mcx + ox + 178, 560)], fill=(46, 165, 232))
+    for i_h in range(5):
+        hy = 135 + i_h * 84
+        mdr.polygon([(mcx - 10 + i_h * 22, hy), (mcx + 345 - i_h * 16, hy), (mcx + 332 - i_h * 16, hy + 52), (mcx - 24 + i_h * 22, hy + 52)], fill=(38, 66, 148))
+    f_mon = ImageFont.truetype(fpath, 126) if fpath else ImageFont.load_default()
+    mt = "KTX & ĐTĐH"
+    mb = mdr.textbbox((0, 0), mt, font=f_mon)
+    mdr.text(((MW - (mb[2] - mb[0])) // 2, 685), mt, font=f_mon, fill=(214, 34, 38))
+    m_img.save(os.path.join(TEX_DIR, "ktx_monument_albedo.png"))
+
+    # 11. MODERN WOOD-SLAT WC PAVILION FACADE (1024x512 Albedo + Warm Backlit Emission!)
+    WW, WH = 1024, 512
+    w_alb = Image.new("RGB", (WW, WH), (48, 50, 56))
+    w_emi = Image.new("RGB", (WW, WH), (0, 0, 0))
+    wa, we = ImageDraw.Draw(w_alb), ImageDraw.Draw(w_emi)
+    # Warm vertical teak-wood louver slats along upper fascia & wings
+    for sx in range(0, WW, 22):
+        wa.rectangle([sx, 0, sx + 14, 145], fill=(186, 126, 72))
+        we.rectangle([sx + 14, 18, sx + 20, 142], fill=(240, 168, 76))
+    for sx in range(0, 260, 22):
+        wa.rectangle([sx, 145, sx + 14, WH], fill=(168, 112, 62))
+        wa.rectangle([WW - sx - 14, 145, WW - sx, WH], fill=(168, 112, 62))
+    # Crisp glowing white "WC" signage & gender icons in center charcoal panel
+    f_wc = ImageFont.truetype(fpath, 132) if fpath else ImageFont.load_default()
+    wa.text((405, 225), "WC", font=f_wc, fill=(246, 248, 252))
+    we.text((405, 225), "WC", font=f_wc, fill=(245, 248, 255))
+    # Simple crisp male/female icon silhouettes on left of WC
+    for ix, skirt_ic in ((315, False), (362, True)):
+        wa.ellipse([ix - 14, 218, ix + 14, 246], fill=(245, 248, 252))
+        we.ellipse([ix - 14, 218, ix + 14, 246], fill=(245, 248, 252))
+        if skirt_ic:
+            wa.polygon([(ix, 252), (ix + 22, 332), (ix - 22, 332)], fill=(245, 248, 252))
+            we.polygon([(ix, 252), (ix + 22, 332), (ix - 22, 332)], fill=(245, 248, 252))
+        else:
+            wa.rectangle([ix - 14, 252, ix + 14, 332], fill=(245, 248, 252))
+            we.rectangle([ix - 14, 252, ix + 14, 332], fill=(245, 248, 252))
+    w_alb.save(os.path.join(TEX_DIR, "wc_wood_albedo.png"))
+    w_emi.save(os.path.join(TEX_DIR, "wc_wood_emission.png"))
+
+    # 12. MULTI-SPORT ACRYLIC COURT (2048x1024 — Blue-Teal + Coral Keys + Basketball/Volleyball Lines!)
+    CW, CH = 2048, 1024
+    c_img = Image.new("RGB", (CW, CH), (26, 118, 152))  # outer teal-blue acrylic surround
+    cdr = ImageDraw.Draw(c_img)
+    # Inner playing court (vibrant royal-cerulean blue)
+    cdr.rectangle([120, 96, CW - 120, CH - 96], fill=(32, 106, 178), outline=(245, 247, 250), width=10)
+    # Center line & coral-red center circle
+    cdr.line([(CW // 2, 96), (CW // 2, CH - 96)], fill=(245, 247, 250), width=10)
+    cdr.ellipse([CW // 2 - 145, CH // 2 - 145, CW // 2 + 145, CH // 2 + 145], fill=(208, 86, 62), outline=(245, 247, 250), width=10)
+    # Left & Right coral-red basketball painted keys + 3-point arcs!
+    cdr.rectangle([120, CH // 2 - 160, 470, CH // 2 + 160], fill=(208, 86, 62), outline=(245, 247, 250), width=9)
+    cdr.rectangle([CW - 470, CH // 2 - 160, CW - 120, CH // 2 + 160], fill=(208, 86, 62), outline=(245, 247, 250), width=9)
+    cdr.arc([120 - 260, CH // 2 - 330, 120 + 490, CH // 2 + 330], -75, 75, fill=(245, 247, 250), width=9)
+    cdr.arc([CW - 120 - 490, CH // 2 - 330, CW - 120 + 260, CH // 2 + 330], 105, 255, fill=(245, 247, 250), width=9)
+    cdr.ellipse([470 - 115, CH // 2 - 115, 470 + 115, CH // 2 + 115], outline=(245, 247, 250), width=8)
+    cdr.ellipse([CW - 470 - 115, CH // 2 - 115, CW - 470 + 115, CH // 2 + 115], outline=(245, 247, 250), width=8)
+    c_arr = np.asarray(c_img, dtype=np.float32) + rng.normal(0, 3.0, (CH, CW, 3))
+    Image.fromarray(np.clip(c_arr, 0, 255).astype(np.uint8)).save(os.path.join(TEX_DIR, "multicourt_albedo.png"))
+
+    # 13. STRIPED FIFA ARTIFICIAL FOOTBALL TURF (2048x1024!)
+    FW, FH = 2048, 1024
+    f_img = Image.new("RGB", (FW, FH), (44, 128, 56))
+    fdr = ImageDraw.Draw(f_img)
+    # Alternating mowed emerald lawn stripes
+    for st_i in range(16):
+        x0 = st_i * (FW // 16)
+        col = (46, 134, 58) if (st_i % 2 == 0) else (58, 148, 66)
+        fdr.rectangle([x0, 0, x0 + FW // 16, FH], fill=col)
+    # Crisp white FIFA pitch markings
+    fdr.rectangle([90, 72, FW - 90, FH - 72], outline=(245, 248, 250), width=10)
+    fdr.line([(FW // 2, 72), (FW // 2, FH - 72)], fill=(245, 248, 250), width=10)
+    fdr.ellipse([FW // 2 - 150, FH // 2 - 150, FW // 2 + 150, FH // 2 + 150], outline=(245, 248, 250), width=10)
+    fdr.ellipse([FW // 2 - 14, FH // 2 - 14, FW // 2 + 14, FH // 2 + 14], fill=(245, 248, 250))
+    # Left & Right penalty boxes + goal boxes
+    fdr.rectangle([90, FH // 2 - 240, 370, FH // 2 + 240], outline=(245, 248, 250), width=9)
+    fdr.rectangle([90, FH // 2 - 125, 210, FH // 2 + 125], outline=(245, 248, 250), width=8)
+    fdr.rectangle([FW - 370, FH // 2 - 240, FW - 90, FH // 2 + 240], outline=(245, 248, 250), width=9)
+    fdr.rectangle([FW - 210, FH // 2 - 125, FW - 90, FH // 2 + 125], outline=(245, 248, 250), width=8)
+    f_arr = np.asarray(f_img, dtype=np.float32) + rng.normal(0, 4.5, (FH, FW, 3))
+    Image.fromarray(np.clip(f_arr, 0, 255).astype(np.uint8)).save(os.path.join(TEX_DIR, "football_turf_albedo.png"))
+
+    # 14. 4-LANE TERRACOTTA-RED TARTAN RUNNING TRACK (512x512)
+    TW = 512
+    t_img = Image.new("RGB", (TW, TW), (176, 68, 52))
+    tdr = ImageDraw.Draw(t_img)
+    for ln_i in range(5):
+        lx = int(12 + ln_i * ((TW - 24) / 4.0))
+        tdr.rectangle([lx - 4, 0, lx + 4, TW], fill=(242, 244, 246))
+    t_arr = np.asarray(t_img, dtype=np.float32) + rng.normal(0, 5.5, (TW, TW, 3))
+    Image.fromarray(np.clip(t_arr, 0, 255).astype(np.uint8)).save(os.path.join(TEX_DIR, "tartan_track_albedo.png"))
+
+    print("Generated all ultra-sharp 2K #flycam-khub-cotco + Stage 130x76m PBR textures!")
 
 
 if __name__ == "__main__":

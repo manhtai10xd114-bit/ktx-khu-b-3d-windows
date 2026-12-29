@@ -1,12 +1,13 @@
 class_name CameraController
 extends Camera3D
 
-## Clean Lumion / Drone Architectural Camera with 5 Real-World KTX Khu B Presets:
-## 1: Flycam Cong Vien Cot Co (#flycam-khub-cotco exact hero drone angle!)
-## 2: Eye-Level Walkthrough inside Cong Vien Cot Co Circular Plaza
-## 3: Star Forecourt, Crescent Basin / Ho Ban Nguyet & Polychrome Cum BE
-## 4: Cong Chinh KTX Khu B & 5 Red Flags
-## 5: High Aerial Overview of All 22 Polychrome BA-BE Towers
+## Clean Lumion / Drone Architectural Camera with 6 Real-World KTX Khu B Presets:
+## 1: Sân Khấu Đa Năng ĐHQG-HCM (Hero Concert Front View!)
+## 2: Toàn Cảnh Khu Thể Thao & Sân Khấu 130x76m (3/4 Flycam)
+## 3: Flycam Công Viên Cột Cờ (#flycam-khub-cotco)
+## 4: Đi bộ Quảng trường Cột Cờ
+## 5: Quảng trường Ngôi Sao, Hồ Bán Nguyệt & Cụm BE (L: Cầu Hoa Sen LED)
+## 6: Cổng Chính KTX Khu B & Toàn Khu 22 Tòa BA-BE
 
 var yaw: float = 0.0
 var pitch: float = 0.0
@@ -14,7 +15,7 @@ var target_pos: Vector3 = Vector3.ZERO
 var target_yaw: float = 0.0
 var target_pitch: float = 0.0
 var lerping_preset: bool = false
-var move_speed: float = 24.0
+var move_speed: float = 14.0
 var dragging: bool = false
 var mouse_captured: bool = false
 
@@ -25,35 +26,39 @@ func _ready() -> void:
 	apply_preset(1, true)
 
 func apply_preset(idx: int, instant: bool = false) -> void:
-	var p := Vector3(54.0, 56.0, -118.0)
-	var look := Vector3(-4.0, 1.0, -198.0)
+	var p := Vector3(0.0, 5.2, -44.0)
+	var look := Vector3(0.0, 4.6, -86.0)
 	match idx:
 		1:
-			# Hero #flycam-khub-cotco Drone Angle: crisp aerial view overlooking Cong Vien Cot Co,
-			# 4 shrub quadrants, double-yellow mini-roundabouts, Star Plaza & polychrome BA-BE dorms!
+			# Hero Front View of Sân Khấu Đa Năng ĐHQG-HCM (matches san_khau_quang_truong_dem!)
+			p = Vector3(0.0, 5.2, -44.5)
+			look = Vector3(0.0, 4.8, -86.0)
+			move_speed = 12.0
+		2:
+			# 3/4 Flycam over the entire 130x76m Multi-purpose Stage & Sports Complex
+			p = Vector3(56.0, 46.0, 26.0)
+			look = Vector3(0.0, 2.0, -34.0)
+			move_speed = 24.0
+		3:
+			# Hero #flycam-khub-cotco Drone Angle overlooking Cong Vien Cot Co!
 			p = Vector3(54.0, 56.0, -118.0)
 			look = Vector3(-4.0, 1.0, -200.0)
 			move_speed = 26.0
-		2:
-			# Eye-level architectural walkthrough right inside Cong Vien Cot Co circular plaza!
+		4:
+			# Eye-level walkthrough inside Cong Vien Cot Co Circular Plaza
 			p = Vector3(0.0, 2.2, -162.0)
 			look = Vector3(0.0, 5.5, -210.0)
 			move_speed = 8.0
-		3:
-			# Star Ceremonial Forecourt, Crescent Basin / Ho Ban Nguyet & Polychrome BE_E02/E03!
+		5:
+			# Star Forecourt, Crescent Basin / Ho Ban Nguyet & Polychrome BE_E02/E03
 			p = Vector3(36.0, 22.0, -252.0)
 			look = Vector3(0.0, 8.0, -326.0)
 			move_speed = 18.0
-		4:
-			# Cong Chinh KTX Khu B & 5 Flying Red Flags
-			p = Vector3(0.0, 3.8, 146.0)
-			look = Vector3(0.0, 5.0, 108.0)
-			move_speed = 12.0
-		5:
-			# Full Campus Aerial Overview (all 22 BA-BE towers)
-			p = Vector3(0.0, 138.0, 196.0)
-			look = Vector3(0.0, 8.0, -170.0)
-			move_speed = 46.0
+		6:
+			# Cong Chinh KTX Khu B & Full Campus Aerial Overview
+			p = Vector3(0.0, 18.0, 162.0)
+			look = Vector3(0.0, 5.0, 85.0)
+			move_speed = 32.0
 
 	var dir: Vector3 = (look - p).normalized()
 	target_pos = p

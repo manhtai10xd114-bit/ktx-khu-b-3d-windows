@@ -1,8 +1,7 @@
 extends Node3D
 
-## Main Scene Controller for KTX Khu B DHQG-HCM 3D (#flycam-khub-cotco HD Edition)
-## Crisp 4K Shadow Maps, ACES Filmic Tonemapping, MSAA 4x, Zero Glare Blowout!
-## Default Lighting = Real-World Sunlit Saigon Daylight matching #flycam-khub-cotco!
+## Main Scene Controller for KTX Khu B DHQG-HCM 3D (Sân Khấu Đa Năng 130x76m + #flycam-khub-cotco HD)
+## Crisp 4K PSSM Shadow Maps, ACES Filmic Tonemapping, MSAA 4x, Surgical Screen-Mode Bloom!
 
 @onready var world_env: WorldEnvironment = $WorldEnvironment
 @onready var sun_light: DirectionalLight3D = $SunLight
@@ -12,9 +11,10 @@ extends Node3D
 @onready var hint_bar: Label = $Overlay/HintBar
 
 var sky_mat: ShaderMaterial
-var light_mode: int = 0 # 0 = Ban ngày sắc nét (#flycam-khub-cotco), 1 = Chạng vạng Blue-Hour, 2 = Đêm Đèn LED
+var light_mode: int = 0 # 0 = Ban ngày sắc nét, 1 = Chạng vạng Blue-Hour, 2 = Đêm Đèn LED (Sân khấu sáng đèn!)
 var is_flood: bool = false
 var is_lotus: bool = false
+var is_stage: bool = true
 var user_exp_offset: float = 0.0
 
 func _ready() -> void:
@@ -22,6 +22,8 @@ func _ready() -> void:
 	campus.build_all()
 	crowd.spawn_crowd()
 	campus.set_lotus_mode(is_lotus)
+	campus.set_stage_mode(is_stage)
+	crowd.set_stage_crowd_visible(is_stage)
 	_apply_lighting_mode()
 	_update_hint()
 
@@ -35,7 +37,6 @@ func _setup_environment() -> void:
 	sky.sky_material = sky_mat
 	env.sky = sky
 
-	# Crisp Photographic ACES Filmic Tonemap (balanced dynamic range, zero whiteout!)
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 0.90
 	env.tonemap_white = 6.0
@@ -43,7 +44,6 @@ func _setup_environment() -> void:
 	env.ambient_light_sky_contribution = 0.88
 	env.ambient_light_energy = 0.52
 
-	# Surgical Screen-Mode Bloom (disabled in daylight, clean halo on LEDs at dusk/night)
 	env.glow_enabled = true
 	env.glow_normalized = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
@@ -58,14 +58,12 @@ func _setup_environment() -> void:
 	env.set_glow_level(4, 0.42)
 	env.set_glow_level(5, 0.16)
 
-	# Sharp SSAO contact shadows + SSR
 	env.ssr_enabled = true
 	env.ssr_max_steps = 48
 	env.ssao_enabled = true
 	env.ssao_radius = 1.5
 	env.ssao_intensity = 1.15
 
-	# Light atmospheric horizon mist matching real Saigon drone photography
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.72, 0.80, 0.88)
 	env.fog_density = 0.00045
@@ -73,7 +71,6 @@ func _setup_environment() -> void:
 
 	world_env.environment = env
 
-	# High-resolution 4-split PSSM crisp directional sun shadows
 	sun_light.shadow_enabled = true
 	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun_light.directional_shadow_max_distance = 520.0
@@ -88,6 +85,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3: cam.apply_preset(3)
 			KEY_4: cam.apply_preset(4)
 			KEY_5: cam.apply_preset(5)
+			KEY_6: cam.apply_preset(6)
+			KEY_T:
+				is_stage = not is_stage
+				campus.set_stage_mode(is_stage)
+				crowd.set_stage_crowd_visible(is_stage)
+				_update_hint()
 			KEY_L:
 				is_lotus = not is_lotus
 				campus.set_lotus_mode(is_lotus)
@@ -122,11 +125,10 @@ func _apply_lighting_mode() -> void:
 	campus.set_lighting_mode(light_mode)
 
 	if light_mode == 0:
-		# Mode 0 (DEFAULT): BAN NGÀY SẮC NÉT (#flycam-khub-cotco tropical midday/late-morning daylight!)
 		sky_mat.set_shader_parameter("sky_mode", 1.0)
 		sun_light.light_color = Color(1.0, 0.97, 0.92)
 		sun_light.light_energy = 1.02
-		sun_light.rotation_degrees = Vector3(-66.0, 134.0, 0.0) # Short crisp overhead shadows like final_step_70.png!
+		sun_light.rotation_degrees = Vector3(-66.0, 134.0, 0.0)
 		env.ambient_light_energy = 0.54
 		env.tonemap_exposure = clampf(0.88 + user_exp_offset, 0.45, 1.50)
 		env.glow_hdr_threshold = 2.00
@@ -135,7 +137,6 @@ func _apply_lighting_mode() -> void:
 		env.fog_light_color = Color(0.72, 0.80, 0.88)
 		env.fog_density = 0.00045
 	elif light_mode == 1:
-		# Mode 1: CHẠNG VẠNG BLUE-HOUR (Xcons overcast blue twilight + warm interior lights!)
 		sky_mat.set_shader_parameter("sky_mode", 0.5)
 		sun_light.light_color = Color(0.84, 0.89, 0.98)
 		sun_light.light_energy = 0.42
@@ -148,7 +149,6 @@ func _apply_lighting_mode() -> void:
 		env.fog_light_color = Color(0.42, 0.48, 0.58)
 		env.fog_density = 0.0007
 	else:
-		# Mode 2: ĐÊM ĐÈN LED (even moonlight + surgical neon bloom!)
 		sky_mat.set_shader_parameter("sky_mode", 0.0)
 		sun_light.light_color = Color(0.68, 0.76, 0.94)
 		sun_light.light_energy = 0.24
@@ -162,9 +162,9 @@ func _apply_lighting_mode() -> void:
 		env.fog_density = 0.0010
 
 func _update_hint() -> void:
-	var mode_names := ["BAN NGÀY SẮC NÉT (#flycam-khub-cotco)", "CHẠNG VẠNG BLUE-HOUR", "ĐÊM ĐÈN LED"]
+	var mode_names := ["BAN NGÀY SẮC NÉT", "CHẠNG VẠNG BLUE-HOUR", "ĐÊM ĐÈN LED"]
 	var t_mode: String = mode_names[light_mode]
-	var extra := ""
+	var extra := " · SÂN KHẤU ĐA NĂNG" if is_stage else " · HIỆN TRẠNG SÂN CỎ"
 	if is_lotus: extra += " · CẦU HOA SEN LED"
 	if is_flood: extra += " · NGẬP 1.0m"
-	hint_bar.text = "  KTX KHU B [%s%s]  |  1: Flycam Cột Cờ · 2: Đi bộ Cột Cờ · 3: Quảng trường Sao & BE · 4: Cổng Chính · 5: Toàn khu  |  N: Đổi ánh sáng · L: Cầu LED · F: Ngập 1m · [ ]: Sáng · H: Ẩn  " % [t_mode, extra]
+	hint_bar.text = "  KTX KHU B [%s%s]  |  1: Sân Khấu ĐHQG · 2: Khu Thể Thao 130x76m · 3: Flycam Cột Cờ · 4: Đi bộ Cột Cờ · 5: Hồ & BE · 6: Cổng Chính  |  N: Đổi Đêm/Ngày · T: Sân khấu/Cỏ · L: Cầu LED · F: Ngập 1m · H: Ẩn  " % [t_mode, extra]

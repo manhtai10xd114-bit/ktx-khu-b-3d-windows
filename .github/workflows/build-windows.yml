@@ -65,13 +65,15 @@ jobs:
              (Neu may tinh card on-board cu khong ho tro Vulkan, hay chay "Chay_DuPhong_OpenGL.bat").
 
           DIEU KHIEN:
-          - Phim 1 : Flycam Cong Vien Cot Co (#flycam-khub-cotco - mac dinh)
-          - Phim 2 : Di bo trong Quang truong tron Cot Co
-          - Phim 3 : Quang truong Ngoi Sao, Ho Ban Nguyet & Cum BE
-          - Phim 4 : Cong Chinh KTX Khu B & 5 Cot Co Do
-          - Phim 5 : Toan canh tong the 22 toa BA-BE
+          - Phim 1 : San Khau Da Nang DHQG-HCM (goc chinh dien - mac dinh)
+          - Phim 2 : Toan canh Khu The Thao & San Khau 130x76m (Flycam 3/4)
+          - Phim 3 : Flycam Cong Vien Cot Co (#flycam-khub-cotco)
+          - Phim 4 : Di bo trong Quang truong tron Cot Co
+          - Phim 5 : Quang truong Ngoi Sao, Ho Ban Nguyet & Cum BE
+          - Phim 6 : Cong Chinh KTX Khu B & 5 Cot Co Do
           - W/A/S/D + Giu chuot phai (hoac click trai khoa chuot) : Di bo / bay tu do (Shift: nhanh, Q/E: len/xuong, Cuon chuot: toc do)
-          - Phim N : Doi 3 che do anh sang (Ban ngay sac net / Chang vang Blue-Hour / Dem LED)
+          - Phim N : Doi 3 che do anh sang (Ban ngay sac net / Chang vang Blue-Hour / Dem Den LED)
+          - Phim T : Chuyen doi Quy hoach San Khau Da Nang 130x76m / Hien trang san co
           - Phim L : Bat / Tat Ho Ban Nguyet nuoc & Cau Hoa Sen Den LED
           - Phim F : Bat / Tat canh ngap lut 1.0m nuoc
           - Phim [ / ] : Giam / Tang do sang (Exposure)

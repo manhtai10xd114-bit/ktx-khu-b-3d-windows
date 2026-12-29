@@ -21,6 +21,8 @@ extends Node3D
 var flood_plane: MeshInstance3D
 var lotus_bridge_group: Node3D
 var crescent_grass_basin: MeshInstance3D
+var stage_complex_group: Node3D
+var raw_field_group: Node3D
 var fountain_plumes: Array[Node3D] = []
 var night_lights: Array[Dictionary] = []
 var dorm_mats: Array[StandardMaterial3D] = []
@@ -51,6 +53,14 @@ var mat_neon_cyan: StandardMaterial3D
 var mat_neon_pink: StandardMaterial3D
 var mat_neon_lime: StandardMaterial3D
 var mat_neon_gold: StandardMaterial3D
+var mat_stage_led: StandardMaterial3D
+var mat_ktx_monument: StandardMaterial3D
+var mat_wc_wood: StandardMaterial3D
+var mat_multicourt: StandardMaterial3D
+var mat_football_turf: StandardMaterial3D
+var mat_tartan_track: StandardMaterial3D
+var mat_ptfe_canopy: StandardMaterial3D
+var mat_warm_wood: StandardMaterial3D
 
 static func get_bridge_y(z: float) -> float:
 	var u: float = clampf((z + 318.0) / 44.0, -1.0, 1.0)
@@ -77,9 +87,15 @@ func set_lotus_mode(enabled: bool) -> void:
 	if crescent_grass_basin:
 		crescent_grass_basin.visible = not enabled
 
+func set_stage_mode(enabled: bool) -> void:
+	if stage_complex_group:
+		stage_complex_group.visible = enabled
+	if raw_field_group:
+		raw_field_group.visible = not enabled
+
 func set_lighting_mode(mode_idx: int) -> void:
 	# 0 = Crisp Saigon Daylight (#flycam-khub-cotco), 1 = Blue-Hour Cloudy Dusk (Xcons), 2 = Night LED
-	var light_mul: float = 0.0 if mode_idx == 0 else (0.70 if mode_idx == 1 else 1.05)
+	var light_mul: float = 0.0 if mode_idx == 0 else (0.72 if mode_idx == 1 else 1.05)
 	for entry in night_lights:
 		var lt: OmniLight3D = entry["light"]
 		lt.light_energy = float(entry["night_energy"]) * light_mul
@@ -90,6 +106,10 @@ func set_lighting_mode(mode_idx: int) -> void:
 
 	if mat_gate_sign:
 		mat_gate_sign.emission_energy_multiplier = 0.08 if mode_idx == 0 else (1.10 if mode_idx == 1 else 1.75)
+	if mat_stage_led:
+		mat_stage_led.emission_energy_multiplier = 0.55 if mode_idx == 0 else (1.35 if mode_idx == 1 else 1.85)
+	if mat_wc_wood:
+		mat_wc_wood.emission_energy_multiplier = 0.05 if mode_idx == 0 else (1.05 if mode_idx == 1 else 1.65)
 	if mat_neon_cyan:
 		mat_neon_cyan.emission_energy_multiplier = 0.25 if mode_idx == 0 else (1.90 if mode_idx == 1 else 2.85)
 	if mat_neon_pink:
@@ -179,7 +199,7 @@ func _init_materials() -> void:
 	mat_roof_mint    = _make_std_mat(Color(0.82, 0.90, 0.88), 0.68)
 	mat_skylight     = _make_std_mat(Color(0.14, 0.56, 0.86), 0.18, 0.25)
 	mat_solar_panel  = _make_std_mat(Color(0.10, 0.16, 0.30), 0.22, 0.55)
-	mat_steel        = _make_std_mat(Color(0.68, 0.71, 0.75), 0.34, 0.72)
+	mat_steel        = _make_std_mat(Color(0.74, 0.77, 0.80), 0.32, 0.74)
 	mat_cobalt       = _make_std_mat(Color(0.08, 0.32, 0.74), 0.38, 0.30)
 	mat_cyan_booth   = _make_std_mat(Color(0.08, 0.62, 0.84), 0.36, 0.20)
 	mat_red_flag     = _make_std_mat(Color(0.86, 0.10, 0.12), 0.65)
@@ -210,6 +230,52 @@ func _init_materials() -> void:
 	mat_neon_lime.emission_enabled = true; mat_neon_lime.emission = Color(0.78, 0.96, 0.18); mat_neon_lime.emission_energy_multiplier = 0.20
 	mat_neon_gold = _make_std_mat(Color(0.96, 0.84, 0.42), 0.25)
 	mat_neon_gold.emission_enabled = true; mat_neon_gold.emission = Color(0.98, 0.76, 0.28); mat_neon_gold.emission_energy_multiplier = 0.10
+
+	# --- SÂN KHẤU ĐA NĂNG & KHU THỂ THAO 130x76m PBR MATERIALS ---
+	mat_stage_led = StandardMaterial3D.new()
+	mat_stage_led.albedo_texture = _load_tex("res://assets/textures/stage_led_albedo.png")
+	mat_stage_led.emission_enabled = true
+	mat_stage_led.emission_texture = _load_tex("res://assets/textures/stage_led_emission.png")
+	mat_stage_led.emission_energy_multiplier = 0.55
+	mat_stage_led.roughness = 0.24
+	mat_stage_led.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
+	mat_ktx_monument = StandardMaterial3D.new()
+	mat_ktx_monument.albedo_texture = _load_tex("res://assets/textures/ktx_monument_albedo.png")
+	mat_ktx_monument.roughness = 0.36
+	mat_ktx_monument.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
+	mat_wc_wood = StandardMaterial3D.new()
+	mat_wc_wood.albedo_texture = _load_tex("res://assets/textures/wc_wood_albedo.png")
+	mat_wc_wood.emission_enabled = true
+	mat_wc_wood.emission_texture = _load_tex("res://assets/textures/wc_wood_emission.png")
+	mat_wc_wood.emission_energy_multiplier = 0.05
+	mat_wc_wood.roughness = 0.62
+	mat_wc_wood.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
+	mat_multicourt = StandardMaterial3D.new()
+	mat_multicourt.albedo_texture = _load_tex("res://assets/textures/multicourt_albedo.png")
+	mat_multicourt.roughness = 0.68
+	mat_multicourt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
+	mat_football_turf = StandardMaterial3D.new()
+	mat_football_turf.albedo_texture = _load_tex("res://assets/textures/football_turf_albedo.png")
+	mat_football_turf.roughness = 0.88
+	mat_football_turf.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
+	mat_tartan_track = StandardMaterial3D.new()
+	mat_tartan_track.albedo_texture = _load_tex("res://assets/textures/tartan_track_albedo.png")
+	mat_tartan_track.roughness = 0.80
+	mat_tartan_track.uv1_scale = Vector3(1.0, 14.0, 1.0)
+	mat_tartan_track.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
+	mat_ptfe_canopy = StandardMaterial3D.new()
+	mat_ptfe_canopy.albedo_color = Color(0.95, 0.96, 0.99, 0.92)
+	mat_ptfe_canopy.roughness = 0.42
+	mat_ptfe_canopy.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_ptfe_canopy.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+	mat_warm_wood = _make_std_mat(Color(0.68, 0.46, 0.28), 0.72)
 
 func _add_box(pos: Vector3, sz: Vector3, mat: Material, rot_y: float = 0.0, parent: Node3D = self) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -489,21 +555,260 @@ func _build_star_forecourt_and_crescent() -> void:
 	_add_omni(Vector3(0.0, get_bridge_y(-318.0) + 4.8, -318.0), Color(1.0, 0.36, 0.78), 2.5, 34.0, false, lotus_bridge_group)
 
 # ============================================================
-# 4. CENTRAL ATHLETIC FIELD (130x76m) & CONG CHINH KHU B (5 RED FLAGS!)
+# 4. SÂN KHẤU ĐA NĂNG ĐHQG-HCM, KHU THỂ THAO 130x76m, SÂN B5 & CỔNG CHÍNH
+#    (Active by default; press 'S' to toggle raw grass field vs Sân Khấu Đa Năng!)
 # ============================================================
 func _build_central_field_and_cong_chinh() -> void:
-	# Central Athletic Field block (Z = -120..+66, X = -48..+48): concrete sidewalk frame + mottled grass/sand field!
+	# Outer concrete sidewalk frame around the 130x76m central lot (Z = -120..+66, X = -48..+48)
 	_add_box(Vector3(0.0, 0.10, -27.0), Vector3(96.0, 0.20, 184.0), mat_sidewalk)
-	_add_box(Vector3(0.0, 0.13, -27.0), Vector3(86.0, 0.20, 174.0), mat_field_grass)
 
-	# Small White-Framed Soccer Goals inside the athletic field (observed in #flycam-khub-cotco!)
+	# --- 4A. RAW GRASS FIELD (Toggleable with 'S' key for before/after comparison) ---
+	raw_field_group = Node3D.new()
+	raw_field_group.visible = false
+	add_child(raw_field_group)
+	_add_box(Vector3(0.0, 0.13, -27.0), Vector3(86.0, 0.20, 174.0), mat_field_grass, 0.0, raw_field_group)
 	for gz_goal in [-68.0, 14.0]:
 		for gx_goal in [-18.0, 18.0]:
-			_add_cyl(Vector3(gx_goal - 2.2, 1.2, gz_goal), 0.05, 0.05, 2.2, mat_white_paint, 8)
-			_add_cyl(Vector3(gx_goal + 2.2, 1.2, gz_goal), 0.05, 0.05, 2.2, mat_white_paint, 8)
-			_add_box(Vector3(gx_goal, 2.3, gz_goal), Vector3(4.5, 0.10, 0.10), mat_white_paint)
+			_add_cyl(Vector3(gx_goal - 2.2, 1.2, gz_goal), 0.05, 0.05, 2.2, mat_white_paint, 8, raw_field_group)
+			_add_cyl(Vector3(gx_goal + 2.2, 1.2, gz_goal), 0.05, 0.05, 2.2, mat_white_paint, 8, raw_field_group)
+			_add_box(Vector3(gx_goal, 2.3, gz_goal), Vector3(4.5, 0.10, 0.10), mat_white_paint, 0.0, raw_field_group)
 
-	# White benches & solar lamps lining the central field perimeter
+	# --- 4B. SÂN KHẤU ĐA NĂNG MÁI VÒM ĐHQG-HCM & KHU THỂ THAO 130x76m (ACTIVE BY DEFAULT!) ---
+	stage_complex_group = Node3D.new()
+	stage_complex_group.visible = true
+	add_child(stage_complex_group)
+	var scg := stage_complex_group
+
+	# Clean light-granite event plaza paving covering the entire 130x76m complex
+	_add_box(Vector3(0.0, 0.13, -27.0), Vector3(86.0, 0.20, 174.0), mat_sidewalk, 0.0, scg)
+
+	# 1. ELEVATED GRANITE STAGE DECK (24.0m x 12.2m at Z = -86.0, facing South +Z!)
+	var sz_stage: float = -86.0
+	_add_box(Vector3(0.0, 0.90, sz_stage), Vector3(24.4, 1.40, 12.4), mat_granite_light, 0.0, scg)
+	_add_box(Vector3(0.0, 1.62, sz_stage), Vector3(24.0, 0.08, 12.0), mat_granite_dark, 0.0, scg)
+	# Side & rear acoustic speaker stacks + stage monitor wedges
+	for sx in [-10.4, 10.4]:
+		_add_box(Vector3(sx, 2.85, sz_stage + 4.4), Vector3(1.4, 2.4, 1.1), mat_granite_dark, 0.0, scg)
+	for mx in [-5.0, -1.8, 1.8, 5.0]:
+		_add_box(Vector3(mx, 1.82, sz_stage + 5.2), Vector3(0.85, 0.36, 0.52), mat_granite_dark, 0.0, scg)
+
+	# 2. 4 ALUMINUM SPACE-FRAME LIGHTING TRUSS TOWERS (1.2x1.2m x 9.6m at stage corners!)
+	var build_truss_tower = func(tx: float, tz: float, h: float) -> void:
+		var hw: float = 0.56
+		for cx_s in [-hw, hw]:
+			for cz_s in [-hw, hw]:
+				_add_cyl(Vector3(tx + cx_s, 1.6 + h * 0.5, tz + cz_s), 0.055, 0.055, h, mat_steel, 8, scg)
+		var n_bays: int = 7
+		for b in range(n_bays + 1):
+			var by: float = 1.6 + h * float(b) / float(n_bays)
+			_add_box(Vector3(tx, by, tz - hw), Vector3(hw * 2.0, 0.07, 0.07), mat_steel, 0.0, scg)
+			_add_box(Vector3(tx, by, tz + hw), Vector3(hw * 2.0, 0.07, 0.07), mat_steel, 0.0, scg)
+			_add_box(Vector3(tx - hw, by, tz), Vector3(0.07, 0.07, hw * 2.0), mat_steel, 0.0, scg)
+			_add_box(Vector3(tx + hw, by, tz), Vector3(0.07, 0.07, hw * 2.0), mat_steel, 0.0, scg)
+	for sx in [-12.4, 12.4]:
+		for dz in [-5.2, 5.2]:
+			build_truss_tower.call(sx, sz_stage + dz, 8.6)
+
+	# 3. CURVED BARREL-VAULT STEEL SPACE-FRAME ARCHES + TRANSLUCENT PTFE CANOPY (H = 8.4m -> 12.85m!)
+	var arch_z_list: Array[float] = [sz_stage - 5.2, sz_stage - 2.6, sz_stage, sz_stage + 2.6, sz_stage + 5.2]
+	var n_aseg: int = 24
+	for az in arch_z_list:
+		var outer_pts: Array[Vector3] = []
+		var inner_pts: Array[Vector3] = []
+		for i in range(n_aseg + 1):
+			var u: float = (float(i) / float(n_aseg)) * 2.0 - 1.0 # -1..+1
+			var ax: float = u * 12.8
+			var ay: float = 8.5 + 4.35 * (1.0 - u * u)
+			outer_pts.append(Vector3(ax, ay, az))
+			inner_pts.append(Vector3(ax * 0.96, ay - 0.85, az))
+		_build_polyline_tube(outer_pts, 0.0, 0.11, mat_steel, scg)
+		_build_polyline_tube(inner_pts, 0.0, 0.075, mat_steel, scg)
+		# Vertical truss struts connecting outer & inner chords
+		for i in range(2, n_aseg, 3):
+			var mid_p: Vector3 = (outer_pts[i] + inner_pts[i]) * 0.5
+			_add_cyl(mid_p, 0.038, 0.038, 0.88, mat_steel, 6, scg)
+
+	# Smooth curved white PTFE tensile roof membrane spanning the 5 parabolic arches!
+	var roof_st := SurfaceTool.new()
+	roof_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(n_aseg):
+		var u0: float = (float(i) / float(n_aseg)) * 2.0 - 1.0
+		var u1: float = (float(i + 1) / float(n_aseg)) * 2.0 - 1.0
+		var x0: float = u0 * 12.9; var y0: float = 8.62 + 4.35 * (1.0 - u0 * u0)
+		var x1: float = u1 * 12.9; var y1: float = 8.62 + 4.35 * (1.0 - u1 * u1)
+		var z0: float = sz_stage - 5.4; var z1: float = sz_stage + 5.4
+		roof_st.add_vertex(Vector3(x0, y0, z0)); roof_st.add_vertex(Vector3(x1, y1, z0)); roof_st.add_vertex(Vector3(x1, y1, z1))
+		roof_st.add_vertex(Vector3(x0, y0, z0)); roof_st.add_vertex(Vector3(x1, y1, z1)); roof_st.add_vertex(Vector3(x0, y0, z1))
+	roof_st.generate_normals()
+	var roof_mi := MeshInstance3D.new()
+	roof_mi.mesh = roof_st.commit()
+	roof_mi.material_override = mat_ptfe_canopy
+	scg.add_child(roof_mi)
+
+	# ESE Lightning Rod (+15.85m crown) & Front Concert Lighting Rig with glowing stage lamps!
+	_add_cyl(Vector3(0.0, 14.35, sz_stage), 0.02, 0.05, 3.0, mat_steel, 8, scg)
+	_add_box(Vector3(0.0, 8.65, sz_stage + 5.0), Vector3(23.2, 0.24, 0.24), mat_steel, 0.0, scg)
+	for lx_i in range(-5, 6):
+		var lx: float = float(lx_i) * 2.0
+		var lmat: Material = mat_neon_gold if (abs(lx_i) % 3 == 0) else (mat_neon_cyan if (abs(lx_i) % 3 == 1) else mat_neon_pink)
+		_add_box(Vector3(lx, 8.42, sz_stage + 5.0), Vector3(0.45, 0.28, 0.35), lmat, 0.0, scg)
+
+	# 4. GIANT 2K GLOWING ĐHQG-HCM STAGE LED SCREEN (17.2m x 6.4m at rear of stage!)
+	_add_box(Vector3(0.0, 5.0, sz_stage - 4.4), Vector3(17.8, 6.8, 0.65), mat_granite_dark, 0.0, scg)
+	var led_mi := MeshInstance3D.new()
+	var led_q := QuadMesh.new()
+	led_q.size = Vector2(17.2, 6.4)
+	led_mi.mesh = led_q
+	led_mi.material_override = mat_stage_led
+	led_mi.position = Vector3(0.0, 5.0, sz_stage - 4.02)
+	scg.add_child(led_mi)
+
+	# Balanced Concert Stage Lights (purple/magenta canopy wash + warm/cyan stage floor fill at dusk & night!)
+	_add_omni(Vector3(0.0, 10.6, sz_stage + 0.5), Color(0.76, 0.42, 1.0), 2.1, 24.0, false, scg)
+	_add_omni(Vector3(-6.0, 7.4, sz_stage + 4.0), Color(0.28, 0.84, 1.0), 1.6, 22.0, false, scg)
+	_add_omni(Vector3( 6.0, 7.4, sz_stage + 4.0), Color(1.0, 0.78, 0.44), 1.6, 22.0, false, scg)
+	_add_omni(Vector3(0.0, 5.2, sz_stage + 14.0), Color(1.0, 0.88, 0.70), 1.5, 28.0, false, scg)
+
+	# 5. KHÁN ĐÀI 7 CẤP (7-Tier Amphitheater Seating & Central Grand Staircase, Z = -79..-66m!)
+	for step_i in range(7):
+		var z_tier: float = (sz_stage + 7.2) + float(step_i) * 1.85
+		var y_tier: float = 1.48 - float(step_i) * 0.18
+		var w_tier: float = 24.8 + float(step_i) * 1.1
+		# Granite seating riser & warm teak-wood bench slats on Left & Right wings (leaving 4.6m central stairs!)
+		_add_box(Vector3(0.0, y_tier * 0.5, z_tier), Vector3(w_tier, y_tier, 1.85), mat_granite_light, 0.0, scg)
+		var wing_w: float = (w_tier - 5.2) * 0.5
+		_add_box(Vector3(-(2.6 + wing_w * 0.5), y_tier + 0.06, z_tier), Vector3(wing_w - 0.5, 0.10, 0.65), mat_warm_wood, 0.0, scg)
+		_add_box(Vector3( (2.6 + wing_w * 0.5), y_tier + 0.06, z_tier), Vector3(wing_w - 0.5, 0.10, 0.65), mat_warm_wood, 0.0, scg)
+
+	# 6. TWIN MONUMENTAL "KTX & ĐTĐH" LOGOS IN ILLUMINATED FLOWERBEDS + WHITE RIBBON ARCHES (X = +-19.5m!)
+	var m_flower := _make_std_mat(Color(0.74, 0.24, 0.28), 0.88)
+	var m_hedge  := _make_std_mat(Color(0.18, 0.44, 0.16), 0.90)
+	for sx in [-19.5, 19.5]:
+		var mz: float = -67.5
+		# Elliptical manicured flowerbed & green border
+		_add_cyl(Vector3(sx, 0.28, mz), 5.6, 5.9, 0.26, mat_granite_light, 24, scg)
+		_add_cyl(Vector3(sx, 0.44, mz), 5.2, 5.4, 0.14, m_hedge, 24, scg)
+		_add_cyl(Vector3(sx, 0.56, mz), 4.0, 4.3, 0.14, m_flower, 20, scg)
+		# White monumental pedestal & 2K "KTX & ĐTĐH" V-wing graphic panel facing South (+Z)!
+		_add_box(Vector3(sx, 2.35, mz), Vector3(5.8, 3.8, 0.65), mat_white_paint, 0.0, scg)
+		var mon_f := MeshInstance3D.new()
+		var mq := QuadMesh.new()
+		mq.size = Vector2(5.5, 3.6)
+		mon_f.mesh = mq
+		mon_f.material_override = mat_ktx_monument
+		mon_f.position = Vector3(sx, 2.35, mz + 0.35)
+		scg.add_child(mon_f)
+		# Graceful curved white architectural ribbon arch framing behind each monument
+		var r_pts: Array[Vector3] = []
+		for i in range(15):
+			var a: float = PI * float(i) / 14.0
+			r_pts.append(Vector3(sx + cos(a) * 4.4, 0.35 + sin(a) * 4.6, mz - 2.6))
+		_build_polyline_tube(r_pts, 0.0, 0.16, mat_white_paint, scg)
+		_add_omni(Vector3(sx, 2.8, mz + 3.2), Color(1.0, 0.88, 0.64), 1.2, 16.0, false, scg)
+
+	# 7. 02 MODERN WOOD-SLAT PUBLIC WC PAVILIONS (WC-01 & WC-02 at X = +-26.0m, Z = -83.5m)
+	for sx in [-26.2, 26.2]:
+		var wz: float = -83.5
+		_add_box(Vector3(sx, 1.95, wz), Vector3(10.8, 3.6, 6.8), mat_granite_dark, 0.0, scg)
+		_add_box(Vector3(sx, 3.92, wz + 0.4), Vector3(11.8, 0.36, 7.8), mat_granite_dark, 0.0, scg)
+		var wc_f := MeshInstance3D.new()
+		var wq := QuadMesh.new()
+		wq.size = Vector2(10.6, 3.5)
+		wc_f.mesh = wq
+		wc_f.material_override = mat_wc_wood
+		wc_f.position = Vector3(sx, 1.95, wz + 3.43)
+		scg.add_child(wc_f)
+		_add_omni(Vector3(sx, 3.2, wz + 4.8), Color(1.0, 0.80, 0.46), 1.1, 15.0, false, scg)
+
+	# 8. 02 CANTILEVERED EV CHARGING STATIONS (EV-01 & EV-02 at X = +-32.5m, Z = -73.0m)
+	var m_ev_green := _make_std_mat(Color(0.14, 0.82, 0.48), 0.30)
+	m_ev_green.emission_enabled = true; m_ev_green.emission = Color(0.14, 0.90, 0.50); m_ev_green.emission_energy_multiplier = 1.4
+	for sx in [-32.5, 32.5]:
+		var ez: float = -73.0
+		var sgn: float = signf(sx)
+		# Rear cantilevered steel columns (outside parking bays — per KS4 Rev 02!)
+		for dz in [-4.5, 0.0, 4.5]:
+			_add_cyl(Vector3(sx + sgn * 2.2, 1.7, ez + dz), 0.11, 0.13, 3.2, mat_granite_dark, 8, scg)
+		# Sleek white cantilevered Rockwool roof canopy
+		_add_box(Vector3(sx, 3.35, ez), Vector3(5.2, 0.22, 12.2), mat_white_paint, 0.0, scg)
+		# 3 EV charging pedestals with green indicator strips
+		for dz in [-3.2, 0.0, 3.2]:
+			_add_box(Vector3(sx + sgn * 1.8, 0.95, ez + dz), Vector3(0.45, 1.5, 0.45), mat_white_paint, 0.0, scg)
+			_add_box(Vector3(sx + sgn * 1.55, 1.25, ez + dz), Vector3(0.06, 0.45, 0.25), m_ev_green, 0.0, scg)
+
+	# 9. EVENT PLAZA SPECTATOR STONE BENCHES (foreground of stage plaza, Z = -58..-52m!)
+	for bx in [-11.0, -6.5, 6.5, 11.0]:
+		_add_box(Vector3(bx, 0.46, -56.5), Vector3(3.6, 0.48, 0.72), mat_granite_light, 0.0, scg)
+		_add_box(Vector3(bx, 0.46, -52.5), Vector3(3.6, 0.48, 0.72), mat_granite_light, 0.0, scg)
+
+	# 10. U-SHAPED 4-LANE RED TARTAN RUNNING TRACK (B = 4.8m, 1,194 m2 wrapping both courts!)
+	var add_track_strip = func(pos: Vector3, sz_x: float, sz_z: float, rot_y: float = 0.0) -> void:
+		var tmi := MeshInstance3D.new()
+		var tpm := PlaneMesh.new()
+		tpm.size = Vector2(sz_x, sz_z)
+		tmi.mesh = tpm
+		tmi.material_override = mat_tartan_track
+		tmi.position = pos
+		tmi.rotation.y = rot_y
+		scg.add_child(tmi)
+	add_track_strip.call(Vector3(-31.2, 0.255, -8.0), 4.8, 78.0, 0.0)          # West straight
+	add_track_strip.call(Vector3( 31.2, 0.255, -8.0), 4.8, 78.0, 0.0)          # East straight
+	add_track_strip.call(Vector3(  0.0, 0.258, 33.4), 4.8, 67.2, PI * 0.5)     # South curve straight
+
+	# 11. SÂN ĐA NĂNG ACRYLIC 50x30m (Z = -29.0m, Basketball + Volleyball + Badminton!)
+	var mc_mi := MeshInstance3D.new()
+	var mc_pm := PlaneMesh.new()
+	mc_pm.size = Vector2(50.0, 29.0)
+	mc_mi.mesh = mc_pm
+	mc_mi.material_override = mat_multicourt
+	mc_mi.position = Vector3(0.0, 0.265, -29.0)
+	scg.add_child(mc_mi)
+	# 2 Realistic 3D Basketball Hoop Stanchions at X = +-22.5m, Z = -29.0m!
+	var m_rim := _make_std_mat(Color(0.95, 0.34, 0.08), 0.35, 0.5)
+	var m_bglass := _make_std_mat(Color(0.85, 0.94, 0.98, 0.55), 0.12)
+	m_bglass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var add_hoop = func(hx: float, hz: float, face_sign: float, par: Node3D) -> void:
+		_add_cyl(Vector3(hx, 1.85, hz), 0.08, 0.10, 3.5, mat_granite_dark, 8, par)
+		_add_box(Vector3(hx + face_sign * 0.85, 3.45, hz), Vector3(1.7, 0.12, 0.12), mat_granite_dark, 0.0, par)
+		_add_box(Vector3(hx + face_sign * 1.65, 3.35, hz), Vector3(0.08, 1.15, 1.85), m_bglass, 0.0, par)
+		_add_cyl(Vector3(hx + face_sign * 1.98, 3.05, hz), 0.25, 0.25, 0.05, m_rim, 12, par)
+	add_hoop.call(-22.8, -29.0,  1.0, scg)
+	add_hoop.call( 22.8, -29.0, -1.0, scg)
+
+	# 12. SÂN BÓNG ĐÁ CỎ NHÂN TẠO FIFA 50x29m (Z = +8.5m!)
+	var fb_mi := MeshInstance3D.new()
+	var fb_pm := PlaneMesh.new()
+	fb_pm.size = Vector2(50.0, 29.0)
+	fb_mi.mesh = fb_pm
+	fb_mi.material_override = mat_football_turf
+	fb_mi.position = Vector3(0.0, 0.265, 8.5)
+	scg.add_child(fb_mi)
+	# 2 White FIFA Soccer Goals at X = +-22.8m, Z = +8.5m!
+	for gx_s in [-22.8, 22.8]:
+		_add_cyl(Vector3(gx_s, 1.3, 8.5 - 2.6), 0.06, 0.06, 2.4, mat_white_paint, 8, scg)
+		_add_cyl(Vector3(gx_s, 1.3, 8.5 + 2.6), 0.06, 0.06, 2.4, mat_white_paint, 8, scg)
+		_add_box(Vector3(gx_s, 2.5, 8.5), Vector3(0.12, 0.12, 5.3), mat_white_paint, 0.0, scg)
+
+	# 13. 8 TALL STADIUM FLOODLIGHT MASTS (H = 14m) framing the sports courts!
+	for fz in [-42.0, -14.0, 8.5, 28.0]:
+		for fx in [-36.5, 36.5]:
+			_add_cyl(Vector3(fx, 7.2, fz), 0.11, 0.22, 14.0, mat_steel, 8, scg)
+			_add_box(Vector3(fx * 0.96, 14.2, fz), Vector3(0.45, 0.75, 2.2), mat_neon_gold, 0.0, scg)
+		_add_omni(Vector3(0.0, 12.0, fz), Color(0.96, 0.96, 1.0), 1.45, 42.0, false, scg)
+
+	# --- 4C. SÂN ĐA NĂNG KHU B5 (46.3m x 40.6m next to BB5 at X = +102m, Z = -76m!) ---
+	_add_box(Vector3(102.0, 0.12, -76.0), Vector3(46.3, 0.24, 40.6), mat_sidewalk)
+	var b5_mi := MeshInstance3D.new()
+	var b5_pm := PlaneMesh.new()
+	b5_pm.size = Vector2(40.0, 26.0)
+	b5_mi.mesh = b5_pm
+	b5_mi.material_override = mat_multicourt
+	b5_mi.position = Vector3(102.0, 0.26, -76.0)
+	add_child(b5_mi)
+	add_hoop.call( 84.0, -76.0,  1.0, self)
+	add_hoop.call(120.0, -76.0, -1.0, self)
+
+	# White benches & solar lamps lining the central lot perimeter sidewalks
 	for z_b in [-105.0, -70.0, -35.0, 0.0, 35.0]:
 		_add_stone_bench(Vector3(-46.0, 0.20, z_b), PI * 0.5)
 		_add_stone_bench(Vector3( 46.0, 0.20, z_b), -PI * 0.5)
@@ -512,12 +817,10 @@ func _build_central_field_and_cong_chinh() -> void:
 
 	# --- CONG CHINH KTX KHU B (Z = +112m) ---
 	var gz: float = 112.0
-	# Twin manicured green entrance lawn islands flanking the central driveway!
 	for sx in [-22.0, 22.0]:
 		_add_box(Vector3(sx, 0.12, 99.0), Vector3(30.0, 0.24, 24.0), mat_sidewalk)
 		_add_box(Vector3(sx, 0.16, 99.0), Vector3(26.0, 0.24, 20.0), _make_std_mat(Color(0.22, 0.48, 0.18), 0.90))
 
-	# Warm reddish-brown granite monument wall with crisp gold "KY TUC XA KHU B" lettering!
 	_add_box(Vector3(0.0, 1.85, gz), Vector3(17.8, 3.4, 1.1), _make_std_mat(Color(0.38, 0.21, 0.17), 0.48))
 	var sign_f := MeshInstance3D.new()
 	var qm := QuadMesh.new()
@@ -527,19 +830,16 @@ func _build_central_field_and_cong_chinh() -> void:
 	sign_f.position = Vector3(0.0, 1.95, gz + 0.58)
 	add_child(sign_f)
 
-	# Cobalt-blue steel-truss overhead gate canopy (5 stacked architectural fins)
 	for k in range(5):
 		var fy: float = 4.5 + float(k) * 0.52
 		var fw: float = 35.6 - float(k) * 0.7
 		_add_box(Vector3(0.0, fy, gz), Vector3(fw, 0.24, 5.2 - float(k) * 0.3), mat_cobalt)
 	for sx in [-12.2, 12.2]:
 		_add_box(Vector3(sx, 3.4, gz), Vector3(1.1, 6.8, 2.2), mat_granite_dark)
-	# Twin bright cyan-blue gable-roofed security guard booths (X = +-29.5m)
 	for sx in [-29.5, 29.5]:
 		_add_box(Vector3(sx, 1.6, gz - 1.5), Vector3(4.6, 3.2, 4.2), mat_granite_light)
 		_add_box(Vector3(sx, 3.45, gz - 1.5), Vector3(6.2, 0.50, 5.8), mat_cyan_booth)
 
-	# 5 Tall Silver Flagpoles Flying Active Bright-Red Flags along Entrance Median!
 	_add_box(Vector3(0.0, 0.54, 102.0), Vector3(16.5, 1.08, 3.2), mat_granite_dark)
 	for f_i in range(-2, 3):
 		var fx: float = float(f_i) * 3.2
